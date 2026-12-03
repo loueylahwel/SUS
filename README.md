@@ -4,7 +4,7 @@
 
 **Coordinated Inauthentic Behavior Rank**: a NoSQL (Apache HBase) pipeline that ranks Twitter topics and niches by how much of their engagement (likes, replies, retweets) comes from fake or bot-like accounts.
 
-> **Presentation:** [presentation/CIB-Rank.pdf](presentation/CIB-Rank.pdf) (18 slides) with [speaker notes](presentation/speaker-notes.md).
+> **Presentation:** [presentation/CIB-Rank.pdf](presentation/CIB-Rank.pdf) (21 slides) with [speaker notes](presentation/speaker-notes.md).
 
 > **Status: working prototype.** The full stack (Kafka → HBase → Prometheus → Grafana) runs end to end with one command, and the logic is covered by unit tests. The bundled sample data is **synthetic**, so its results show that the code works, not that any real topic is manipulated.
 

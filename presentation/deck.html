@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>CIB-Rank: Coordinated Inauthentic Behavior Rank</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- Icon set (stroke icons, 24×24). Use: <svg class="ic"><use href="#i-name"/></svg> -->
+<!-- Icon set (24×24 line icons). Use: <svg class="ic"><use href="#i-name"/></svg> -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></symbol>
 <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></symbol>
 <symbol id="i-thumbs-up" viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9Z"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
@@ -20,338 +21,346 @@
 <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
 <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
-<symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
-<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-3"/></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="5" width="3" height="13" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></symbol>
 <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
 <symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
 <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
 <symbol id="i-warning" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
-<symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
 <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol>
-<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
-<symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 9v6"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
-<symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
 <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></symbol>
-<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/></symbol>
+<symbol id="i-badge" viewBox="0 0 24 24"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-network" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M9 6h6M7.4 8.7l3.2 6.6M16.6 8.7l-3.2 6.6"/></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-block-arrow" viewBox="0 0 84 34"><path d="M0 11h56V0l28 17-28 17V23H0z" fill="currentColor" stroke="none"/></symbol>
 </svg>
 
-<!-- 1 -->
-<section id="cover" style="justify-content:space-between">
-<svg aria-label="A tight cluster of orange accounts all linked to each other, beside loosely connected grey accounts" viewBox="0 0 600 600" style="position:absolute;left:1190px;top:240px;width:600px;height:600px">
-<g stroke="#CBD2DC" stroke-width="3"><line x1="60" y1="90" x2="170" y2="60"/><line x1="170" y1="60" x2="250" y2="140"/><line x1="40" y1="300" x2="110" y2="420"/><line x1="110" y1="420" x2="80" y2="540"/><line x1="200" y1="530" x2="80" y2="540"/></g>
-<g stroke="#E8702A" stroke-width="4"><line x1="380" y1="250" x2="500" y2="230"/><line x1="380" y1="250" x2="330" y2="360"/><line x1="380" y1="250" x2="450" y2="370"/><line x1="380" y1="250" x2="540" y2="330"/><line x1="500" y1="230" x2="540" y2="330"/><line x1="500" y1="230" x2="450" y2="370"/><line x1="500" y1="230" x2="330" y2="360"/><line x1="330" y1="360" x2="450" y2="370"/><line x1="330" y1="360" x2="410" y2="470"/><line x1="450" y1="370" x2="540" y2="330"/><line x1="450" y1="370" x2="410" y2="470"/><line x1="540" y1="330" x2="410" y2="470"/></g>
-<g fill="#CBD2DC"><circle cx="60" cy="90" r="18"/><circle cx="170" cy="60" r="14"/><circle cx="250" cy="140" r="16"/><circle cx="40" cy="300" r="14"/><circle cx="110" cy="420" r="18"/><circle cx="80" cy="540" r="14"/><circle cx="200" cy="530" r="16"/><circle cx="230" cy="290" r="12"/></g>
-<g fill="#E8702A" stroke="#14213D" stroke-width="4"><circle cx="380" cy="250" r="26"/><circle cx="500" cy="230" r="22"/><circle cx="330" cy="360" r="22"/><circle cx="450" cy="370" r="26"/><circle cx="540" cy="330" r="20"/><circle cx="410" cy="470" r="22"/></g>
-</svg>
-<div class="sticker yellow tilt-l" style="left:1230px;top:176px"><svg class="ic"><use href="#i-database"/></svg>NoSQL × HBase</div>
-<div class="sticker mint tilt-r" style="left:1420px;top:830px"><svg class="ic"><use href="#i-check-circle"/></svg>Real 2023 data</div>
-<div style="display:flex;flex-direction:column;gap:40px;max-width:1000px">
-<p class="eyebrow">NoSQL project · Apache HBase</p>
-<h1>CIB-<span class="hot">Rank</span></h1>
-<p class="lead">Coordinated Inauthentic Behavior Rank: which Twitter niches are inflated by fake engagement?</p>
+<!-- 1 · Cover -->
+<section id="cover" class="dark" style="justify-content:center;gap:0">
+<div style="display:flex;align-items:center;gap:36px;margin-bottom:64px">
+<img src="img/fss-logo.png" alt="Faculty of Sciences of Sfax logo" style="width:160px;height:160px">
+<div style="display:flex;flex-direction:column;gap:12px"><p style="font-size:30px;color:var(--dark-text)">University of Sfax</p><p style="font-size:30px;font-weight:700">Faculty of Sciences of Sfax</p></div>
 </div>
-<p class="body">Presented by: [Your name]</p>
-<aside>Introduce the project: CIB-Rank stands for Coordinated Inauthentic Behavior Rank. It is a NoSQL pipeline built on Apache HBase that ranks Twitter topics by how much of their engagement comes from fake or coordinated accounts. The drawing on the right is the idea in one picture: the orange accounts are all linked to each other, a coordinated cluster, while the grey ones are ordinary users.</aside>
+<p class="eyebrow" style="margin-bottom:30px">Mini-project · Social media analytics</p>
+<div style="display:flex;align-items:center;gap:40px;margin-bottom:34px"><svg class="ic big" style="width:110px;height:110px;color:var(--dark-eyebrow)"><use href="#i-network"/></svg><h1>CIB-Rank</h1></div>
+<p class="title" style="font-size:48px;font-weight:700;margin-bottom:80px">Which Twitter topics are pushed by fake accounts?</p>
+<div style="display:flex;gap:120px">
+<div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="font-size:26px">Student</p><p style="font-size:30px">Louey Lahwel</p></div>
+<div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="font-size:26px">Supervisor</p><p style="font-size:30px">Senda Bouaziz</p></div>
+<div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="font-size:26px">Date</p><p style="font-size:30px">December 2026</p></div>
+</div>
+<aside>Introduce the project: CIB-Rank, short for Coordinated Inauthentic Behavior Rank. It ranks Twitter topics by how much of their engagement comes from fake or coordinated accounts.</aside>
 </section>
 
-<!-- 2 -->
-<section id="question">
-<div class="sticker yellow tilt-r top-right"><svg class="ic"><use href="#i-users"/></svg>3 audiences</div>
-<p class="eyebrow">The question</p>
-<h2>Which topics get the most fake engagement?</h2>
+<!-- 2 · Outline -->
+<section id="outline">
+<h2>Outline</h2>
 <div class="spacer"></div>
-<div class="row">
-<div class="card"><div class="chip"><svg class="ic"><use href="#i-thumbs-up"/></svg></div><p class="card-num">01 · Brands</p><p class="card-title">Is the buzz real?</p><p class="card-text">Likes and replies on a campaign may come from a botnet, not customers.</p></div>
-<div class="card"><div class="chip"><svg class="ic"><use href="#i-search"/></svg></div><p class="card-num">02 · Researchers</p><p class="card-title">Where do networks work?</p><p class="card-text">Find the niches that coordinated accounts target most.</p></div>
-<div class="card"><div class="chip"><svg class="ic"><use href="#i-globe"/></svg></div><p class="card-num">03 · Journalists</p><p class="card-title">Where to look first?</p><p class="card-text">A ranking points to the topics worth investigating.</p></div>
+<div class="grid g5">
+<div class="card center"><svg class="ic big blue"><use href="#i-search"/></svg><p class="title">Analysis</p><p class="text">The problem</p></div>
+<div class="card center"><svg class="ic big blue"><use href="#i-wrench"/></svg><p class="title">Tools</p><p class="text">What we used</p></div>
+<div class="card center"><svg class="ic big blue"><use href="#i-cog"/></svg><p class="title">Design</p><p class="text">How it works</p></div>
+<div class="card center"><svg class="ic big blue"><use href="#i-play"/></svg><p class="title">Tutorial</p><p class="text">How to run it</p></div>
+<div class="card center"><svg class="ic big blue"><use href="#i-chart"/></svg><p class="title">Results</p><p class="text">What we found</p></div>
 </div>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>The question behind the project: some topics look popular because fake accounts react and comment on them. CIB-Rank ranks topics by the share of engagement that comes from suspicious accounts. Three audiences care: brands checking whether their buzz is real, researchers looking for where networks operate, and journalists or platform teams deciding where to look first.</aside>
+<div class="spacer"></div>
+<aside>Five parts: the problem, the tools, the design, how to run it, and the results on real data.</aside>
 </section>
 
-<!-- 3 -->
-<section id="statement" class="alt" style="justify-content:center">
-<div class="sticker peach tilt-l" style="right:128px;top:150px"><svg class="ic"><use href="#i-bulb"/></svg>Core idea</div>
-<div class="chip big warm"><svg class="ic"><use href="#i-users"/></svg></div>
-<h1 style="max-width:1450px">Fake accounts don’t act alone. They act <span class="hot">together.</span></h1>
-<p class="lead" style="max-width:1400px">One profile can look normal. A group of accounts that keeps engaging with the same tweets cannot. That is what CIB-Rank measures.</p>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>This is the core idea, and the reason for the name. Coordinated inauthentic behaviour is a group pattern. Modern bots, especially ones written by language models, can have ordinary-looking profiles, so checking one account at a time misses them. What gives a network away is that its accounts keep engaging with the same tweets.</aside>
+<!-- 3 · Analysis -->
+<section id="fake-engagement">
+<p class="eyebrow">1 · Analysis</p>
+<h2>What is fake engagement?</h2>
+<div class="spacer"></div>
+<div class="flow">
+<div class="step"><svg class="ic big orange"><use href="#i-users"/></svg><p class="title">Fake accounts</p><p class="text">run by one operator</p></div>
+<svg class="arrow"><use href="#i-block-arrow"/></svg>
+<div class="step"><svg class="ic big blue"><use href="#i-thumbs-up"/></svg><p class="title">Like and reply</p><p class="text">to the same posts</p></div>
+<svg class="arrow"><use href="#i-block-arrow"/></svg>
+<div class="step"><svg class="ic big green"><use href="#i-chart"/></svg><p class="title">A topic trends</p><p class="text">it looks popular</p></div>
+</div>
+<div class="spacer"></div>
+<div class="note" style="justify-content:center"><svg class="ic green"><use href="#i-check-circle"/></svg><span>It looks popular</span><svg class="ic orange" style="margin-left:40px"><use href="#i-warning"/></svg><b>But is it real?</b></div>
+<aside>Fake engagement: one operator runs many accounts, and they all like, reply to and retweet the same posts. The topic starts to trend and looks popular. The question is whether that popularity is real.</aside>
 </section>
 
-<!-- 4 -->
+<!-- 4 · Analysis -->
+<section id="problem">
+<h2>The problem: modern bots look human</h2>
+<div class="grid g2" style="flex:1;margin-top:24px">
+<div class="card center"><svg class="ic big green"><use href="#i-user"/></svg><p class="title">Old bots: easy to spot</p><p class="text">New account · Default avatar · Same text again and again</p></div>
+<div class="card center warm"><svg class="ic big orange"><use href="#i-user"/></svg><p class="title">AI-written bots: look normal</p><p class="text">Real-looking profile · Every post <b>written by ChatGPT</b></p></div>
+</div>
+<div class="note"><svg class="ic blue"><use href="#i-search"/></svg><span>Checking <b>one account at a time</b> is no longer enough.</span></div>
+<aside>Classic bots were easy to spot: brand-new accounts, default avatars, the same text posted again and again. Bots written by language models have normal-looking profiles and every post is unique. Looking at one account at a time no longer works.</aside>
+</section>
+
+<!-- 5 · Analysis -->
+<section id="key-idea">
+<h2>Key idea: fake accounts act together</h2>
+<div class="grid g2" style="flex:1;margin-top:24px">
+<div class="card center"><svg class="ic big blue"><use href="#i-user"/></svg><p class="title">One account</p><p class="text">Can look completely normal</p></div>
+<div class="card center warm"><svg class="ic big orange"><use href="#i-network"/></svg><p class="title">A group of accounts</p><p class="text">Keeps engaging with <b>the same tweets</b>, again and again</p></div>
+</div>
+<div class="note"><svg class="ic blue"><use href="#i-link"/></svg><span>That repeated <b>co-engagement</b> is the footprint of a network.</span></div>
+<aside>The key idea behind the name: coordinated inauthentic behaviour is a group pattern. One account can look normal, but a group of accounts that keeps engaging with the same tweets again and again gives the network away.</aside>
+</section>
+
+<!-- 6 · Goal -->
+<section id="goal">
+<p class="eyebrow">Our goal</p>
+<h2>Rank topics by their share of fake engagement</h2>
+<div class="spacer"></div>
+<div style="display:flex;align-items:center;justify-content:center;gap:56px">
+<div class="card center cool" style="width:520px;padding:48px"><svg class="ic big green"><use href="#i-user"/></svg><p class="title">Profile signals</p><p class="text">Look at each account alone</p></div>
+<p class="title" style="font-size:44px;color:var(--muted)">vs</p>
+<div class="card center warm" style="width:520px;padding:48px"><svg class="ic big orange"><use href="#i-network"/></svg><p class="title">Coordination</p><p class="text">Look at accounts together</p></div>
+</div>
+<div class="spacer"></div>
+<div class="note" style="justify-content:center"><svg class="ic blue"><use href="#i-search"/></svg><span><b>Research question:</b> which one finds more bots? And both together?</span></div>
+<aside>The goal is a ranking of topics by the share of their engagement that comes from suspicious accounts. The research question compares two ways of finding those accounts: profile signals, one account at a time, and coordination, accounts together.</aside>
+</section>
+
+<!-- 7 · Solution -->
+<section id="solution" class="dark">
+<p class="eyebrow">Our solution</p>
+<h2>CIB-Rank finds the topics a network is pushing</h2>
+<div class="spacer"></div>
+<div class="grid g3">
+<div class="card center"><svg class="ic big" style="color:var(--dark-eyebrow)"><use href="#i-activity"/></svg><p class="title">1. Stream</p><p class="text">Every like, reply and retweet</p></div>
+<div class="card center"><svg class="ic big" style="color:#F2A46B"><use href="#i-warning"/></svg><p class="title">2. Score</p><p class="text">Each account: profile + coordination</p></div>
+<div class="card center"><svg class="ic big" style="color:#8FD6A8"><use href="#i-chart"/></svg><p class="title">3. Rank</p><p class="text">Topics by their suspicious share</p></div>
+</div>
+<div class="spacer"></div>
+<aside>CIB-Rank works in three steps. It streams every engagement event, scores the account behind each one with a profile score and a coordination score, and ranks topics by the share of their engagement that comes from suspicious accounts.</aside>
+</section>
+
+<!-- 8 · Tools -->
+<section id="tools">
+<p class="eyebrow">2 · Tools</p>
+<h2>Tools and technologies</h2>
+<div class="grid g4" style="margin-top:28px">
+<div class="card"><svg class="ic blue"><use href="#i-code"/></svg><p class="title">Python</p><p class="text">Main language</p></div>
+<div class="card"><svg class="ic orange"><use href="#i-activity"/></svg><p class="title">Apache Kafka</p><p class="text">Event stream</p></div>
+<div class="card"><svg class="ic blue"><use href="#i-database"/></svg><p class="title">Apache HBase</p><p class="text">Wide-column storage</p></div>
+<div class="card"><svg class="ic green"><use href="#i-server"/></svg><p class="title">Prometheus</p><p class="text">Collects the metrics</p></div>
+<div class="card"><svg class="ic orange"><use href="#i-chart"/></svg><p class="title">Grafana</p><p class="text">Live dashboard</p></div>
+<div class="card"><svg class="ic blue"><use href="#i-box"/></svg><p class="title">Docker Compose</p><p class="text">Whole stack in one command</p></div>
+<div class="card"><svg class="ic green"><use href="#i-check-circle"/></svg><p class="title">pytest</p><p class="text">33 automated tests</p></div>
+<div class="card"><svg class="ic orange"><use href="#i-cap"/></svg><p class="title">fox8-23</p><p class="text">Labelled bot dataset</p></div>
+</div>
+<aside>The stack: Python for the code, Apache Kafka for the event stream, Apache HBase for storage, Prometheus and Grafana for the live dashboard, and Docker Compose to start everything with one command. pytest runs 33 automated tests, and fox8-23 is the labelled dataset used for the results.</aside>
+</section>
+
+<!-- 9 · Tools -->
+<section id="why-hbase">
+<h2>Why HBase for this data</h2>
+<table style="margin-top:40px">
+<tr><th style="width:26%">What we need</th><th style="width:37%">Relational database</th><th style="width:37%">HBase</th></tr>
+<tr><td>Fast streaming writes</td><td>Indexes slow inserts down</td><td><svg class="ic green" style="width:34px;height:34px;vertical-align:-6px;margin-right:12px"><use href="#i-check-circle"/></svg>Built for heavy writes</td></tr>
+<tr><td>Live counters</td><td>Updates lock the row</td><td><svg class="ic green" style="width:34px;height:34px;vertical-align:-6px;margin-right:12px"><use href="#i-check-circle"/></svg>Atomic server-side increments</td></tr>
+<tr><td>New signals later</td><td>Schema migration</td><td><svg class="ic green" style="width:34px;height:34px;vertical-align:-6px;margin-right:12px"><use href="#i-check-circle"/></svg>Just write a new column</td></tr>
+<tr><td>Growing data</td><td>Manual sharding</td><td><svg class="ic green" style="width:34px;height:34px;vertical-align:-6px;margin-right:12px"><use href="#i-check-circle"/></svg>Regions split across servers</td></tr>
+<tr><td>Joins</td><td>Its strength</td><td><svg class="ic orange" style="width:34px;height:34px;vertical-align:-6px;margin-right:12px"><use href="#i-warning"/></svg>Not needed: one key per query</td></tr>
+</table>
+<div class="spacer"></div>
+<div class="note"><svg class="ic blue"><use href="#i-bulb"/></svg><span>Each table’s <b>row key</b> is designed for the one query that reads it.</span></div>
+<aside>Why HBase. The data arrives as a continuous stream of writes, topic totals are counters that change all the time, new detection signals mean new columns, and the data keeps growing. HBase handles each of these well. What it gives up is joins, which we do not need, because each table's row key is designed for the one query that reads it.</aside>
+</section>
+
+<!-- 10 · Design -->
 <section id="architecture">
-<div class="sticker mint tilt-r top-right"><svg class="ic"><use href="#i-play"/></svg>1 command</div>
-<p class="eyebrow">The system</p>
-<h2>A five-layer streaming pipeline</h2>
+<p class="eyebrow">3 · Design</p>
+<h2>Architecture</h2>
 <div class="spacer"></div>
-<div class="pipe">
-<div class="card"><div class="chip"><svg class="ic"><use href="#i-send"/></svg></div><p class="card-num">01</p><p class="card-title">CSV → Kafka</p><p class="card-text">Each tweet becomes an engagement event</p></div>
-<div class="arrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
-<div class="card"><div class="chip"><svg class="ic"><use href="#i-activity"/></svg></div><p class="card-num">02</p><p class="card-title">Kafka topic</p><p class="card-text">Events are buffered and can be replayed</p></div>
-<div class="arrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
-<div class="card"><div class="chip warm"><svg class="ic"><use href="#i-cog"/></svg></div><p class="card-num">03</p><p class="card-title">Consumer</p><p class="card-text">Scores accounts, finds topics and sentiment</p></div>
-<div class="arrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
-<div class="card"><div class="chip"><svg class="ic"><use href="#i-database"/></svg></div><p class="card-num">04</p><p class="card-title">HBase</p><p class="card-text">Four tables and atomic counters</p></div>
-<div class="arrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
-<div class="card"><div class="chip"><svg class="ic"><use href="#i-chart"/></svg></div><p class="card-num">05</p><p class="card-title">Grafana</p><p class="card-text">Prometheus metrics, live ranking</p></div>
+<div style="display:flex;align-items:center;justify-content:center;gap:28px">
+<div class="card center" style="width:250px;padding:32px 20px"><svg class="ic blue"><use href="#i-file"/></svg><p class="title" style="font-size:30px">Tweets CSV</p></div>
+<svg class="arrow" style="width:64px"><use href="#i-block-arrow"/></svg>
+<div class="card center" style="width:250px;padding:32px 20px"><svg class="ic orange"><use href="#i-activity"/></svg><p class="title" style="font-size:30px">Kafka topic</p></div>
+<svg class="arrow" style="width:64px"><use href="#i-block-arrow"/></svg>
+<div class="card center blue-fill" style="width:280px;padding:44px 20px"><svg class="ic big blue"><use href="#i-cog"/></svg><p class="title" style="font-size:36px">Analysis</p><p class="text" style="font-size:26px">scores accounts</p></div>
+<svg class="arrow" style="width:64px"><use href="#i-block-arrow"/></svg>
+<div style="display:flex;flex-direction:column;gap:28px">
+<div class="card center" style="width:260px;padding:28px 20px"><svg class="ic blue"><use href="#i-database"/></svg><p class="title" style="font-size:30px">HBase</p></div>
+<div class="card center" style="width:260px;padding:28px 20px"><svg class="ic green"><use href="#i-server"/></svg><p class="title" style="font-size:30px">Prometheus</p></div>
+</div>
+<svg class="arrow" style="width:64px"><use href="#i-block-arrow"/></svg>
+<div class="card center" style="width:270px;padding:32px 20px"><svg class="ic big orange"><use href="#i-chart"/></svg><p class="title" style="font-size:32px">Topic ranking</p><p class="text" style="font-size:26px">Grafana + report</p></div>
 </div>
 <div class="spacer"></div>
-<div class="band"><svg class="ic"><use href="#i-wrench"/></svg><p><b>Automation:</b> Docker Compose starts HBase, Kafka, Prometheus and Grafana. <span class="mono">scripts/demo.sh</span> runs everything.</p></div>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>The architecture follows the classic layered design. Ingestion reads tweets from a CSV and publishes each one to Kafka as an engagement event. Kafka buffers them and keeps them, so they can be replayed. The consumer is the analysis layer: it scores each account, extracts topics and sentiment, and writes to HBase. HBase is the storage layer. The consumer also exposes metrics that Prometheus scrapes and Grafana shows. Docker Compose is the automation layer, and one script runs the whole demo.</aside>
+<aside>The architecture. Tweets are read from a CSV and published to a Kafka topic as engagement events. The analysis service consumes them, scores the account behind each one, and writes to HBase. It also exposes metrics that Prometheus collects. The output is the topic ranking, shown live in Grafana and printed by a report command.</aside>
 </section>
 
-<!-- 5 (new) -->
-<section id="nosql" class="alt">
-<div class="sticker sky tilt-l top-right"><svg class="ic"><use href="#i-database"/></svg>Right tool for the job</div>
-<p class="eyebrow">Design choice</p>
-<h2>Why NoSQL here, not SQL</h2>
-<div class="spacer"></div>
-<table>
-<tr><th style="width:24%">What we need</th><th style="width:38%">Relational database</th><th style="width:38%">HBase</th></tr>
-<tr><td>Fast streaming writes</td><td>Works, but indexes slow inserts down</td><td>Built for append-heavy writes</td></tr>
-<tr><td>Live counters</td><td><span class="mono">UPDATE … n = n + 1</span> locks the row</td><td>Atomic server-side increments</td></tr>
-<tr><td>New signals later</td><td>Schema migration</td><td>Just write a new column</td></tr>
-<tr><td>Growing data</td><td>Sharding is manual</td><td>Regions split across servers</td></tr>
-<tr class="hl"><td>Joins</td><td>Its strength</td><td>Not needed: one key per query</td></tr>
-</table>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>Why a NoSQL store for this project. A relational database could hold this data, but the workload plays to HBase's strengths. Engagement events arrive as a continuous stream of writes. Topic totals are counters that change all the time, and HBase increments them atomically on the server instead of locking a row. Adding a new detection signal is just writing a new column, with no schema migration. And HBase splits its data across servers automatically as it grows. What we give up is joins, which SQL is best at, but we do not need them: each table's row key is designed for the one query that reads it.</aside>
-</section>
-
-<!-- 6 -->
-<section id="hbase">
-<div class="sticker yellow tilt-l top-right"><svg class="ic"><use href="#i-database"/></svg>Wide-column store</div>
-<p class="eyebrow">Why Apache HBase</p>
-<h2>Built for heavy write streams</h2>
-<div class="spacer"></div>
-<div class="grid2">
-<div class="card h"><div class="chip"><svg class="ic"><use href="#i-database"/></svg></div><div class="stack"><p class="card-title">Column families</p><p class="card-text">Data read together is stored together: profile fields apart from scores.</p></div></div>
-<div class="card h"><div class="chip warm"><svg class="ic"><use href="#i-key"/></svg></div><div class="stack"><p class="card-title">Row keys are queries</p><p class="card-text">A key like <span class="mono">crypto|2023042114</span> makes one topic’s history one scan.</p></div></div>
-<div class="card h"><div class="chip"><svg class="ic"><use href="#i-zap"/></svg></div><div class="stack"><p class="card-title">Atomic counters</p><p class="card-text">Topic totals grow with server-side increments: no read, modify, write.</p></div></div>
-<div class="card h"><div class="chip"><svg class="ic"><use href="#i-cloud"/></svg></div><div class="stack"><p class="card-title">Scales out on HDFS</p><p class="card-text">Regions split across servers as the event stream grows.</p></div></div>
-</div>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>The four HBase features the design relies on. It is a wide-column store on top of Hadoop HDFS. Column families keep data that is read together in the same place. In HBase the row key is the main design decision, because rows are sorted by key: a topic-then-hour key makes a topic's history one contiguous scan. Atomic counters let the consumer increment topic totals on the server without reading them first. And HBase scales writes by splitting regions across servers.</aside>
-</section>
-
-<!-- 7 -->
-<section id="datamodel" class="alt">
-<div class="sticker mint tilt-r top-right"><svg class="ic"><use href="#i-check"/></svg>Replay-safe</div>
-<p class="eyebrow">Data model</p>
-<h2>Four tables, keyed by reads</h2>
-<table>
-<tr><th style="width:20%">Table</th><th style="width:36%">Row key</th><th style="width:14%">Families</th><th style="width:30%">Holds</th></tr>
-<tr><td>accounts</td><td class="mono">user_id</td><td>p, s</td><td>Profile and scores</td></tr>
-<tr><td>tweets</td><td class="mono">tweet_id</td><td>t, n</td><td>Text, topics, sentiment</td></tr>
-<tr><td>engagements</td><td class="mono">topic|reversed_ts|event_id</td><td>e</td><td>Newest events first</td></tr>
-<tr class="hl"><td>topic_stats</td><td class="mono">topic|yyyymmddhh</td><td>s</td><td>Hourly counters</td></tr>
+<!-- 11 · Design -->
+<section id="tables">
+<h2>Four HBase tables</h2>
+<table style="margin-top:40px">
+<tr><th style="width:22%">Table</th><th style="width:40%">Row key</th><th style="width:38%">Holds</th></tr>
+<tr><td><svg class="ic blue" style="width:34px;height:34px;vertical-align:-6px;margin-right:14px"><use href="#i-user"/></svg>accounts</td><td class="mono" style="font-size:28px">user_id</td><td>Profile and scores</td></tr>
+<tr><td><svg class="ic blue" style="width:34px;height:34px;vertical-align:-6px;margin-right:14px"><use href="#i-chat"/></svg>tweets</td><td class="mono" style="font-size:28px">tweet_id</td><td>Text, topics, sentiment</td></tr>
+<tr><td><svg class="ic blue" style="width:34px;height:34px;vertical-align:-6px;margin-right:14px"><use href="#i-activity"/></svg>engagements</td><td class="mono" style="font-size:28px">topic|reversed_time|event_id</td><td>Newest events first</td></tr>
+<tr class="hl"><td><svg class="ic orange" style="width:34px;height:34px;vertical-align:-6px;margin-right:14px"><use href="#i-chart"/></svg>topic_stats</td><td class="mono" style="font-size:28px">topic|yyyymmddhh</td><td>Hourly counters</td></tr>
 </table>
 <div class="spacer"></div>
-<div class="band"><svg class="ic"><use href="#i-bulb"/></svg><p>Counters move only when an engagement row is new, so replaying Kafka never double-counts. The dashboard reads only <span class="mono">topic_stats</span>.</p></div>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>The four HBase tables. Accounts and tweets are keyed by their IDs. Engagements use a composite key, topic then reversed timestamp then event ID, so the newest events of one topic come first in a scan. topic_stats has one row per topic per hour, with atomic counters for total and suspicious engagements and a sentiment sum. One design detail: counters only move when the engagement row is new. We tested replaying all the Kafka messages a second time, and the totals stayed exactly the same.</aside>
+<div class="note"><svg class="ic blue"><use href="#i-zap"/></svg><span>The dashboard reads only <b>topic_stats</b>: one small row per topic per hour.</span></div>
+<aside>The four tables. Accounts and tweets are keyed by their IDs. Engagements use a composite key, topic then reversed time then event ID, so the newest events of a topic come first in one scan. topic_stats has one row per topic per hour, with counters for total and suspicious engagements. The dashboard only reads that small table.</aside>
 </section>
 
-<!-- 8 -->
-<section id="detection">
-<div class="sticker peach tilt-l top-right"><svg class="ic"><use href="#i-warning"/></svg>Either = suspicious</div>
-<p class="eyebrow">Detection</p>
+<!-- 12 · Design -->
+<section id="scores">
 <h2>Two scores per account</h2>
-<div class="row">
-<div class="card"><div class="chip"><svg class="ic"><use href="#i-search"/></svg></div><p class="card-num">Layer 1</p><p class="card-title">Profile bot score</p><p class="card-text">Seven signals from one account: new account, follower ratio, posting rate, default avatar, digits in the username, duplicate text, fast reactions.</p></div>
-<div class="card"><div class="chip warm"><svg class="ic"><use href="#i-link"/></svg></div><p class="card-num">Layer 2</p><p class="card-title">Coordination score</p><p class="card-text">How many other accounts keep engaging with the same tweets as this one: its coordination partners.</p></div>
+<div class="grid g2" style="flex:1;margin-top:24px">
+<div class="card">
+<div style="display:flex;align-items:center;gap:20px"><svg class="ic green"><use href="#i-user"/></svg><p class="title">Profile score</p></div>
+<div class="ilist">
+<div><svg class="ic green"><use href="#i-clock"/></svg>Brand-new account</div>
+<div><svg class="ic green"><use href="#i-users"/></svg>Few followers, follows many</div>
+<div><svg class="ic green"><use href="#i-code"/></svg>Digits in the username</div>
+<div><svg class="ic green"><use href="#i-copy"/></svg>Same text as other accounts</div>
 </div>
-<div class="spacer"></div>
-<div class="band"><svg class="ic"><use href="#i-warning"/></svg><p>An engagement is suspicious when <b>either</b> score reaches 0.6. A topic’s ratio = suspicious ÷ all engagements.</p></div>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>Each account gets two scores. The profile bot score is a weighted average of seven classic signals from the account itself. The coordination score looks at behaviour across accounts. An engagement counts as suspicious if either score reaches 0.6, and a topic's suspicious ratio is the share of its engagements that are suspicious. These are heuristics: a high score is evidence, not proof.</aside>
+</div>
+<div class="card">
+<div style="display:flex;align-items:center;gap:20px"><svg class="ic orange"><use href="#i-network"/></svg><p class="title">Coordination score</p></div>
+<div class="ilist">
+<div><svg class="ic orange"><use href="#i-link"/></svg>Engages with the same tweets</div>
+<div><svg class="ic orange"><use href="#i-users"/></svg>3 shared tweets = partners</div>
+<div><svg class="ic orange"><use href="#i-warning"/></svg>3+ partners = coordinated</div>
+<div><svg class="ic orange"><use href="#i-globe"/></svg>Viral posts are ignored</div>
+</div>
+</div>
+</div>
+<div class="note"><svg class="ic blue"><use href="#i-bulb"/></svg><span>An engagement is <b>suspicious</b> when either score reaches 0.6.</span></div>
+<aside>Each account gets two scores. The profile score combines seven signals from the account itself, such as account age, follower ratio, digits in the username and text copied by other accounts. The coordination score counts partners: two accounts that engage with the same three tweets become partners, and three or more partners means coordinated. Posts with more than 200 engagers are ignored, because strangers meet there once. An engagement is suspicious when either score reaches 0.6.</aside>
 </section>
 
-<!-- 9 -->
-<section id="coordination" class="alt">
-<div class="sticker sky tilt-r top-right"><svg class="ic"><use href="#i-star"/></svg>Viral posts ignored</div>
-<p class="eyebrow">Coordination score</p>
-<h2>Partners keep meeting</h2>
+<!-- 13 · Design -->
+<section id="partners">
+<h2>How coordination partners are found</h2>
 <div class="spacer"></div>
-<div class="pipe">
-<div class="card"><div class="chip"><svg class="ic"><use href="#i-activity"/></svg></div><p class="card-num">Step 1</p><p class="card-title">Track engagers</p><p class="card-text">For every tweet, remember which accounts retweeted, replied or liked it.</p></div>
-<div class="arrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
-<div class="card"><div class="chip"><svg class="ic"><use href="#i-users"/></svg></div><p class="card-num">Step 2</p><p class="card-title">Count pairs</p><p class="card-text">Two accounts that share 3 tweets become coordination partners.</p></div>
-<div class="arrow"><svg class="ic"><use href="#i-arrow"/></svg></div>
-<div class="card"><div class="chip warm"><svg class="ic"><use href="#i-warning"/></svg></div><p class="card-num">Step 3</p><p class="card-title">Score accounts</p><p class="card-text">3 or more partners means coordinated: the score reaches 0.6.</p></div>
+<div class="flow">
+<div class="step"><svg class="ic big blue"><use href="#i-activity"/></svg><p class="title">1. Track</p><p class="text">who engaged with each tweet</p></div>
+<svg class="arrow"><use href="#i-block-arrow"/></svg>
+<div class="step"><svg class="ic big blue"><use href="#i-users"/></svg><p class="title">2. Count pairs</p><p class="text">tweets two accounts share</p></div>
+<svg class="arrow"><use href="#i-block-arrow"/></svg>
+<div class="step"><svg class="ic big orange"><use href="#i-network"/></svg><p class="title">3. Find partners</p><p class="text">3 shared tweets or more</p></div>
 </div>
 <div class="spacer"></div>
-<p class="lead" style="max-width:1500px">Thousands of strangers retweet one viral post. The same two strangers rarely meet <span class="hot">again and again.</span></p>
-<p class="body">Tweets with more than 200 engagers create no pairs.</p>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>How the coordination score works, in three steps. For every tweet we keep the set of accounts that engaged with it. When a new account engages, we add one to the count of every pair it forms with the accounts already there. A pair that reaches three shared tweets becomes partners. An account with three or more partners is coordinated. Counting repeated pairs instead of busy tweets matters: a viral post brings thousands of strangers together once, while a network brings the same accounts together again and again. Viral tweets with more than 200 engagers are skipped. The score is computed while streaming, so an account's first engagements score low until its network shows up.</aside>
+<div class="note"><svg class="ic blue"><use href="#i-bulb"/></svg><span>Strangers meet once on a viral post. A network meets <b>again and again</b>.</span></div>
+<aside>How partners are found while the data streams in. For every tweet we keep the accounts that engaged with it. Each new engagement adds one to the count of every pair it forms. A pair that reaches three shared tweets becomes partners. Thousands of strangers can meet once on a viral post, but a network keeps meeting.</aside>
 </section>
 
-<!-- 10 -->
+<!-- 14 · Tutorial -->
+<section id="tutorial">
+<p class="eyebrow">4 · Tutorial</p>
+<h2>How to run it in 3 steps</h2>
+<div class="grid g3" style="flex:1;margin-top:24px">
+<div class="card"><div style="display:flex;align-items:center;gap:20px"><svg class="ic blue"><use href="#i-wrench"/></svg><p class="title">1. Install</p></div><p class="cmd">git clone …/CIB-Rank</p><p class="cmd">python3 -m venv .venv</p><p class="cmd">pip install -e .</p></div>
+<div class="card"><div style="display:flex;align-items:center;gap:20px"><svg class="ic green"><use href="#i-play"/></svg><p class="title">2. Start</p></div><p class="cmd">scripts/demo.sh</p><p class="text">Starts Docker, loads the tweets, prints the ranking</p></div>
+<div class="card"><div style="display:flex;align-items:center;gap:20px"><svg class="ic orange"><use href="#i-chart"/></svg><p class="title">3. Watch</p></div><p class="cmd">localhost:3030</p><p class="text">Open the live dashboard in the browser</p></div>
+</div>
+<div class="note"><svg class="ic blue"><use href="#i-code"/></svg><span>Also from the terminal: <span class="mono" style="font-size:30px">python -m cib_rank.report</span></span></div>
+<aside>Running it takes three steps: clone the repository and install it in a virtual environment, run the demo script, which starts the Docker stack, loads the tweets and prints the ranking, then open the Grafana dashboard. The ranking can also be printed from the terminal at any time.</aside>
+</section>
+
+<!-- 15 · Tutorial -->
+<section id="outputs">
+<h2>What you get after a run</h2>
+<div class="spacer"></div>
+<div class="grid g4">
+<div class="card center"><svg class="ic big orange"><use href="#i-file"/></svg><p class="title">Ranking report</p><p class="text">Topics in the terminal</p></div>
+<div class="card center"><svg class="ic big blue"><use href="#i-chart"/></svg><p class="title">Live dashboard</p><p class="text">Grafana, refreshed every 10 s</p></div>
+<div class="card center"><svg class="ic big green"><use href="#i-server"/></svg><p class="title">Metrics</p><p class="text">Prometheus, per topic</p></div>
+<div class="card center"><svg class="ic big blue"><use href="#i-database"/></svg><p class="title">Stored data</p><p class="text">Four HBase tables</p></div>
+</div>
+<div class="spacer"></div>
+<aside>After a run there are four outputs: the ranking printed in the terminal, the live Grafana dashboard, the per-topic metrics in Prometheus, and the data itself in the four HBase tables.</aside>
+</section>
+
+<!-- 16 · Results -->
 <section id="dataset">
-<div class="sticker peach tilt-l top-right"><svg class="ic"><use href="#i-warning"/></svg>Real botnet</div>
-<p class="eyebrow">Real data</p>
-<h2>Tested on a real botnet</h2>
+<p class="eyebrow">5 · Results</p>
+<h2>Tested on a real botnet: fox8-23</h2>
 <div class="spacer"></div>
-<div class="row">
-<div class="stat"><div class="chip"><svg class="ic"><use href="#i-users"/></svg></div><p class="num">2,280</p><p class="label">labelled accounts: 1,140 bots, 1,140 humans</p></div>
-<div class="stat"><div class="chip"><svg class="ic"><use href="#i-chat"/></svg></div><p class="num">368,028</p><p class="label">tweets, with full profiles</p></div>
-<div class="stat"><div class="chip warm"><svg class="ic"><use href="#i-clock"/></svg></div><p class="num hot">2023</p><p class="label">collected: newer than the classic bot sets</p></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:48px">
+<div class="stat"><svg class="ic blue"><use href="#i-users"/></svg><p class="num">2,280</p><p class="label">labelled accounts:<br>1,140 bots, 1,140 humans</p></div>
+<div class="stat"><svg class="ic blue"><use href="#i-chat"/></svg><p class="num">368,028</p><p class="label">tweets with full profiles</p></div>
+<div class="stat"><svg class="ic orange"><use href="#i-clock"/></svg><p class="num" style="color:var(--orange)">2023</p><p class="label">a ChatGPT-powered network promoting crypto sites</p></div>
 </div>
-<p class="body" style="max-width:1500px">fox8-23: 1,140 ChatGPT-powered bots from one network, “fox8”, promoting crypto and news sites, plus humans from four older labelled datasets.</p>
+<div class="spacer"></div>
 <p class="small">Yang &amp; Menczer, “Anatomy of an AI-powered malicious social botnet”, 2023 · Zenodo, CC BY 4.0</p>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>For real data we used fox8-23, published in 2023 by Indiana University's Observatory on Social Media. It contains 1,140 bots from one network that used ChatGPT to write its posts, and 1,140 human accounts from four older labelled datasets: 368 thousand tweets in total, with full profiles. We chose it over the Cresci 2017 set because it is newer and because it is a real coordinated network, which is exactly what CIB-Rank is meant to find. Each tweet was converted into one engagement event: a retweet, a reply or a post.</aside>
+<aside>The results use fox8-23, published in 2023 by Indiana University. It has 1,140 bots from one network that used ChatGPT to write its posts and promoted crypto and news sites, plus 1,140 labelled human accounts: 368 thousand tweets in total.</aside>
 </section>
 
-<!-- 11 -->
-<section id="profiles" class="alt">
-<div class="sticker peach tilt-r top-right"><svg class="ic"><use href="#i-warning"/></svg>LLM bots look human</div>
-<p class="eyebrow">Finding 1</p>
-<h2>Profiles miss LLM bots</h2>
-<div class="row" style="gap:96px;align-items:center;flex:1">
-<div style="flex:1.4">
-<table>
-<tr><th style="width:50%">Signal (average, 0–1)</th><th class="r" style="width:25%">Bots</th><th class="r" style="width:25%">Humans</th></tr>
-<tr><td>New account</td><td class="r">0.28</td><td class="r">0.03</td></tr>
-<tr><td>Default avatar</td><td class="r">0.23</td><td class="r">0.01</td></tr>
-<tr><td>Posting rate</td><td class="r">0.23</td><td class="r">0.19</td></tr>
-<tr><td>Username digits</td><td class="r">0.18</td><td class="r">0.06</td></tr>
-<tr><td>Follower ratio</td><td class="r">0.16</td><td class="r">0.12</td></tr>
-<tr><td>Duplicate text</td><td class="r">0.02</td><td class="r">0.00</td></tr>
-</table>
-</div>
-<div class="stat" style="flex:1">
-<div class="chip big warm"><svg class="ic"><use href="#i-warning"/></svg></div>
-<p class="num hot">1.6%</p>
-<p class="label">of the bots caught by the profile score alone (18 of 1,140)</p>
-</div>
-</div>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>The first finding. Using only the profile signals, the score caught 18 of the 1,140 bots: 1.6 percent. The table shows why. The bots look a little newer and use the default avatar more, but on most signals they are close to the humans. And because ChatGPT writes each post, they almost never repeat text, so the duplicate-text signal is nearly zero. This matches the dataset paper, which reports that state-of-the-art detectors fail on these accounts.</aside>
-</section>
-
-<!-- 12 -->
-<section id="results">
-<div class="sticker yellow tilt-l top-right"><svg class="ic"><use href="#i-star"/></svg>62× more bots caught</div>
-<p class="eyebrow">Finding 2</p>
-<h2>Coordination catches 98%</h2>
-<div class="row">
-<div class="stat"><p class="num hot">98.2%</p><p class="label">recall: bots caught</p></div>
-<div class="stat"><p class="num">95.1%</p><p class="label">precision: flags that are right</p></div>
-<div class="stat"><p class="num">1,120</p><p class="label">of 1,140 bots found</p></div>
+<!-- 17 · Results -->
+<section id="bots-caught">
+<h2>Bots caught</h2>
+<p class="subtitle">1,140 bots · 1,140 humans · all 368,028 tweets</p>
+<div class="spacer"></div>
+<div class="bars">
+<div class="bar-row"><div class="name"><svg class="ic green"><use href="#i-user"/></svg>Profile only</div><div class="bar-track"><div class="bar" style="width:16px;background:var(--green)"></div><span class="bar-val">1.6%</span></div></div>
+<div class="bar-row"><div class="name"><svg class="ic orange"><use href="#i-network"/></svg>Coordination only</div><div class="bar-track"><div class="bar" style="width:1031px;background:var(--orange)"></div><span class="bar-val">98.2%</span></div></div>
+<div class="bar-row"><div class="name"><svg class="ic blue"><use href="#i-badge"/></svg><b>Both together</b></div><div class="bar-track"><div class="bar" style="width:1031px;background:var(--blue)"></div><span class="bar-val">98.2%</span></div></div>
 </div>
 <div class="spacer"></div>
-<table>
-<tr><th style="width:40%">Detector</th><th class="r" style="width:20%">Precision</th><th class="r" style="width:20%">Recall</th><th class="r" style="width:20%">Humans flagged</th></tr>
-<tr><td>Profile score only</td><td class="r">0.857</td><td class="r">0.016</td><td class="r">3</td></tr>
-<tr><td>Coordination only</td><td class="r">0.953</td><td class="r">0.982</td><td class="r">55</td></tr>
-<tr class="hl"><td>Combined (pipeline)</td><td class="r">0.951</td><td class="r">0.982</td><td class="r">58</td></tr>
-</table>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>The second finding. Adding the coordination score takes recall from 1.6 percent to 98.2 percent, at 95.1 percent precision: 1,120 of the 1,140 bots are found, against 18 before, about 62 times more. The cost is 58 humans flagged by mistake, about 5 percent, which we come back to on the limits slide. The whole 368 thousand events run through the evaluation in about 35 seconds.</aside>
+<p class="small">With both scores: 1,120 of 1,140 bots found · precision 95.1% · 58 humans flagged (5%)</p>
+<aside>The main result. Profile signals alone catch 1.6 percent of the bots, 18 of 1,140, because these AI-written bots look human. Coordination alone catches 98.2 percent, and both together find 1,120 of the 1,140 bots at 95.1 percent precision. 58 humans, about 5 percent, are flagged by mistake: mostly tight groups replying to the same conversations.</aside>
 </section>
 
-<!-- 13 -->
-<section id="dashboard" class="alt">
-<div class="sticker mint tilt-r" style="right:128px;top:116px"><svg class="ic"><use href="#i-activity"/></svg>Live</div>
+<!-- 18 · Results -->
+<section id="dashboard">
 <h2>The live dashboard</h2>
-<img class="frame" src="img/dashboard.png" alt="Grafana dashboard with four panels: suspicious engagement ratio by topic, engagements per topic, suspicious ratio over time for the top 10 topics, and average sentiment by topic" style="width:1664px;height:646px;object-fit:contain">
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>This is the Grafana dashboard running on 45 thousand fox8 events, 20 per account, streamed through Kafka and HBase. Top left is the ranking: the share of each topic's engagement that is suspicious. Top right shows volume, where crypto and breaking news are the biggest topics. Bottom left is the ratio over time for the top ten topics, and bottom right the average sentiment per topic. Everything is provisioned automatically when the stack starts.</aside>
+<div class="spacer"></div>
+<img class="frame" src="img/dashboard.png" alt="Grafana dashboard: suspicious engagement ratio by topic, engagements per topic, ratio over time and average sentiment" style="width:1664px;height:646px;object-fit:contain">
+<div class="spacer"></div>
+<aside>The Grafana dashboard on a 45 thousand event sample of the dataset. Top left is the ranking, top right the volume of each topic, bottom left the ratio over time for the top ten topics, and bottom right the average sentiment.</aside>
 </section>
 
-<!-- 14 -->
+<!-- 19 · Results -->
 <section id="niches">
-<div class="sticker yellow tilt-l top-right"><svg class="ic"><use href="#i-chart"/></svg>All crypto</div>
-<p class="eyebrow">The ranking</p>
-<h2>Crypto niches top the list</h2>
-<div class="row" style="gap:64px;flex:1;align-items:center">
-<div style="flex:1.3">
-<table>
-<tr><th style="width:52%">Topic</th><th class="r" style="width:24%">Engagements</th><th class="r" style="width:24%">Suspicious</th></tr>
-<tr class="hl"><td>#ripple</td><td class="r">91</td><td class="r">24.2%</td></tr>
-<tr><td>#kucoinspotlight</td><td class="r">66</td><td class="r">22.7%</td></tr>
-<tr><td>#binanceblockchainweek</td><td class="r">91</td><td class="r">18.7%</td></tr>
-<tr><td>#cryptoexchange</td><td class="r">59</td><td class="r">18.6%</td></tr>
-<tr><td>#bitcoin</td><td class="r">311</td><td class="r">16.1%</td></tr>
+<h2>The most targeted niches</h2>
+<p class="subtitle">Share of each topic’s engagement that comes from suspicious accounts</p>
+<table style="margin-top:36px">
+<tr><th style="width:56%">Topic</th><th class="r" style="width:22%">Engagements</th><th class="r" style="width:22%">Suspicious</th></tr>
+<tr class="hl"><td><svg class="ic orange" style="width:34px;height:34px;vertical-align:-6px;margin-right:14px"><use href="#i-warning"/></svg>#ripple</td><td class="r">91</td><td class="r">24.2%</td></tr>
+<tr><td style="padding-left:72px">#kucoinspotlight</td><td class="r">66</td><td class="r">22.7%</td></tr>
+<tr><td style="padding-left:72px">#binanceblockchainweek</td><td class="r">91</td><td class="r">18.7%</td></tr>
+<tr><td style="padding-left:72px">#cryptoexchange</td><td class="r">59</td><td class="r">18.6%</td></tr>
+<tr><td style="padding-left:72px">#bitcoin</td><td class="r">311</td><td class="r">16.1%</td></tr>
 </table>
-</div>
-<div class="card" style="flex:1"><div class="chip"><svg class="ic"><use href="#i-clock"/></svg></div><p class="card-title">Why only about 20%?</p><p class="card-text">While streaming, a bot’s first engagements count before its partners appear. This sample also keeps only 20 tweets per account.</p></div>
-</div>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>The resulting ranking from the live run. The niches with the highest share of suspicious engagement are all crypto: ripple, KuCoin, Binance Blockchain Week, crypto exchanges and bitcoin. That fits the fox8 network, which promoted crypto sites. The ratios are lower than the 98 percent account-level recall for two reasons: in a stream, a bot's early engagements are counted before its network is visible, and this demo sample keeps only 20 tweets per account, so accounts share fewer tweets.</aside>
-</section>
-
-<!-- 15 (new) -->
-<section id="testing" class="alt">
-<div class="sticker mint tilt-r top-right"><svg class="ic"><use href="#i-branch"/></svg>CI on every push</div>
-<p class="eyebrow">Quality</p>
-<h2>How we know it works</h2>
 <div class="spacer"></div>
-<div class="grid2">
-<div class="card h"><div class="chip"><svg class="ic"><use href="#i-check-circle"/></svg></div><div class="stack"><p class="card-title">33 unit tests</p><p class="card-text">Scoring, coordination, replays, restarts and the dataset converter. GitHub Actions runs them on every push.</p></div></div>
-<div class="card h"><div class="chip"><svg class="ic"><use href="#i-shield"/></svg></div><div class="stack"><p class="card-title">Replay-safe</p><p class="card-text">Replaying every Kafka message a second time left the HBase totals unchanged.</p></div></div>
-<div class="card h"><div class="chip warm"><svg class="ic"><use href="#i-restart"/></svg></div><div class="stack"><p class="card-title">Restart-safe</p><p class="card-text">On start, the consumer replays Kafka to rebuild its partner counts, writing nothing.</p></div></div>
-<div class="card h"><div class="chip"><svg class="ic"><use href="#i-play"/></svg></div><div class="stack"><p class="card-title">End to end</p><p class="card-text">45,260 real events through Kafka, HBase and Grafana with one command.</p></div></div>
-</div>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>How we checked the system. There are 33 unit tests covering the scoring, the coordination tracker, replay and restart behaviour, and the dataset converter, and GitHub Actions runs them on every push. Two properties were checked on the live stack. Replay safety: running every Kafka message through a second time left the HBase totals exactly the same. Restart safety: the coordination state lives in memory, so on start the consumer now replays the Kafka topic to rebuild it before processing anything new. And the whole pipeline runs end to end on 45 thousand real events with one command.</aside>
+<div class="note"><svg class="ic blue"><use href="#i-bulb"/></svg><span>Every top niche is <b>crypto</b>: exactly what the fox8 network promoted.</span></div>
+<aside>The ranking on the dashboard sample. The niches with the highest share of suspicious engagement are all crypto: ripple, KuCoin, Binance Blockchain Week, crypto exchanges and bitcoin, which matches what the fox8 network promoted.</aside>
 </section>
 
-<!-- 16 -->
-<section id="limits">
-<div class="sticker sky tilt-l top-right"><svg class="ic"><use href="#i-shield"/></svg>Honest limits</div>
-<p class="eyebrow">Limits</p>
-<h2>What the results don’t prove</h2>
+<!-- 20 · Conclusion -->
+<section id="conclusion">
+<h2>Conclusion</h2>
 <div class="spacer"></div>
-<div class="row">
-<div class="card"><div class="chip warm"><svg class="ic"><use href="#i-users"/></svg></div><p class="card-title">Real groups get flagged</p><p class="card-text">58 humans (5%), mostly tight groups replying to the same conversations. A flag is a lead, not a verdict.</p></div>
-<div class="card"><div class="chip warm"><svg class="ic"><use href="#i-search"/></svg></div><p class="card-title">The test is easier</p><p class="card-text">The humans came from older, separate datasets, so they rarely share tweets. Treat 98% as an upper bound.</p></div>
-<div class="card"><div class="chip warm"><svg class="ic"><use href="#i-server"/></svg></div><p class="card-title">Single-node demo</p><p class="card-text">HBase runs in one container here. Real Twitter volume needs a cluster of RegionServers.</p></div>
+<div class="grid g3">
+<div class="card center"><svg class="ic big blue"><use href="#i-badge"/></svg><p class="title">CIB-Rank works</p><p class="text">98% of the bots found</p></div>
+<div class="card center"><svg class="ic big green"><use href="#i-network"/></svg><p class="title">Look at groups</p><p class="text">Profiles alone find 1.6%</p></div>
+<div class="card center"><svg class="ic big orange"><use href="#i-bulb"/></svg><p class="title">Crypto is the target</p><p class="text">All top niches are crypto</p></div>
 </div>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>Three honest limits. First, about 5 percent of humans are flagged, mostly tight communities that keep replying to the same conversations: a close-knit real group can look like a small network, so a flag should start an investigation, not end one. Second, the benchmark makes coordination easier to see than real life, because its human accounts were sampled from separate, older datasets and rarely overlap. The 98 percent is an upper bound. A fair test would need humans from the same time and conversations as the bots. Third, this is a single-node demo: HBase runs in one container, and real Twitter volume would need a proper cluster.</aside>
-</section>
-
-<!-- 17 -->
-<section id="demo" class="alt">
-<div class="sticker mint tilt-r top-right"><svg class="ic"><use href="#i-play"/></svg>Try it live</div>
-<p class="eyebrow">Demo</p>
-<h2>One command runs it all</h2>
-<div class="row" style="align-items:center;gap:28px"><div class="chip big"><svg class="ic"><use href="#i-code"/></svg></div><p class="code" style="flex:1">scripts/demo.sh data/fox8_events_small.csv</p></div>
-<p class="body" style="max-width:1500px">It starts Docker, waits for HBase and Kafka, resets the tables, streams the events and prints the ranking.</p>
 <div class="spacer"></div>
-<div class="row">
-<div class="card h"><div class="chip"><svg class="ic"><use href="#i-chart"/></svg></div><div class="stack"><p class="card-title" style="font-size:32px">Grafana</p><p class="card-text mono" style="font-size:24px">localhost:3030</p></div></div>
-<div class="card h"><div class="chip"><svg class="ic"><use href="#i-activity"/></svg></div><div class="stack"><p class="card-title" style="font-size:32px">Prometheus</p><p class="card-text mono" style="font-size:24px">localhost:9091</p></div></div>
-<div class="card h"><div class="chip"><svg class="ic"><use href="#i-database"/></svg></div><div class="stack"><p class="card-title" style="font-size:32px">HBase UI</p><p class="card-text mono" style="font-size:24px">localhost:16010</p></div></div>
-</div>
-<div class="footer"><span>CIB-Rank · NoSQL project</span><span class="pno"></span></div>
-<aside>Demo time. One script starts the Docker stack, waits until HBase and Kafka answer, resets the tables and the Kafka topic for a clean run, starts the consumer, streams the events and prints the ranking. Then open Grafana for the live dashboard, and the HBase master UI to show the four tables.</aside>
+<div class="note"><svg class="ic blue"><use href="#i-send"/></svg><span><b>Next:</b> test with humans from the same conversations, and run HBase on a real cluster</span></div>
+<aside>To conclude: CIB-Rank finds 98 percent of the bots in a real AI-powered botnet; looking at accounts as a group is what makes that possible, since profiles alone find 1.6 percent; and the niches it ranks highest are all crypto. Next steps would be testing with human accounts from the same conversations as the bots, and running HBase on a real cluster.</aside>
 </section>
 
-<!-- 18 -->
-<section id="thanks" style="justify-content:space-between">
-<svg aria-label="A coordinated cluster of orange accounts, all linked to each other" viewBox="0 0 300 300" style="position:absolute;left:1260px;top:300px;width:460px;height:460px">
-<g stroke="#E8702A" stroke-width="4"><line x1="80" y1="70" x2="220" y2="60"/><line x1="80" y1="70" x2="60" y2="200"/><line x1="80" y1="70" x2="170" y2="170"/><line x1="220" y1="60" x2="170" y2="170"/><line x1="220" y1="60" x2="250" y2="200"/><line x1="60" y1="200" x2="170" y2="170"/><line x1="60" y1="200" x2="150" y2="260"/><line x1="170" y1="170" x2="250" y2="200"/><line x1="170" y1="170" x2="150" y2="260"/><line x1="250" y1="200" x2="150" y2="260"/></g>
-<g fill="#E8702A" stroke="#14213D" stroke-width="4"><circle cx="80" cy="70" r="22"/><circle cx="220" cy="60" r="20"/><circle cx="60" cy="200" r="20"/><circle cx="170" cy="170" r="26"/><circle cx="250" cy="200" r="18"/><circle cx="150" cy="260" r="20"/></g>
-</svg>
-<div class="sticker yellow tilt-r" style="left:1250px;top:200px"><svg class="ic"><use href="#i-chat"/></svg>Questions welcome</div>
-<div style="display:flex;flex-direction:column;gap:40px">
-<p class="eyebrow">CIB-Rank</p>
-<h1>Thank <span class="hot">you</span></h1>
-<p class="lead">Questions?</p>
-</div>
-<div class="row" style="align-items:center;gap:20px"><div class="chip"><svg class="ic"><use href="#i-link"/></svg></div><p class="body mono" style="color:#14213D">github.com/loueylahwel/CIB-Rank</p></div>
-<aside>Thank the audience and take questions. The code, the README with all results, and the instructions to reproduce them are in the public repository.</aside>
+<!-- 21 · Thank you -->
+<section id="thanks" class="dark" style="justify-content:center;align-items:center;text-align:center;gap:40px">
+<svg class="ic big" style="color:var(--dark-eyebrow);width:96px;height:96px"><use href="#i-chat"/></svg>
+<h1 style="font-size:130px">Thank you!</h1>
+<p class="title" style="font-size:44px;color:var(--dark-text)">Questions?</p>
+<aside>Thank the audience and take questions.</aside>
 </section>
 
 </body>

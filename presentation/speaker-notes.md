@@ -2,74 +2,86 @@
 
 Generated from `presentation/deck.html` by `build_pdf.py`.
 
-## 1. CIB-
+## 1. CIB-Rank
 
-Introduce the project: CIB-Rank stands for Coordinated Inauthentic Behavior Rank. It is a NoSQL pipeline built on Apache HBase that ranks Twitter topics by how much of their engagement comes from fake or coordinated accounts. The drawing on the right is the idea in one picture: the orange accounts are all linked to each other, a coordinated cluster, while the grey ones are ordinary users.
+Introduce the project: CIB-Rank, short for Coordinated Inauthentic Behavior Rank. It ranks Twitter topics by how much of their engagement comes from fake or coordinated accounts.
 
-## 2. Which topics get the most fake engagement?
+## 2. Outline
 
-The question behind the project: some topics look popular because fake accounts react and comment on them. CIB-Rank ranks topics by the share of engagement that comes from suspicious accounts. Three audiences care: brands checking whether their buzz is real, researchers looking for where networks operate, and journalists or platform teams deciding where to look first.
+Five parts: the problem, the tools, the design, how to run it, and the results on real data.
 
-## 3. Fake accounts don’t act alone. They act
+## 3. What is fake engagement?
 
-This is the core idea, and the reason for the name. Coordinated inauthentic behaviour is a group pattern. Modern bots, especially ones written by language models, can have ordinary-looking profiles, so checking one account at a time misses them. What gives a network away is that its accounts keep engaging with the same tweets.
+Fake engagement: one operator runs many accounts, and they all like, reply to and retweet the same posts. The topic starts to trend and looks popular. The question is whether that popularity is real.
 
-## 4. A five-layer streaming pipeline
+## 4. The problem: modern bots look human
 
-The architecture follows the classic layered design. Ingestion reads tweets from a CSV and publishes each one to Kafka as an engagement event. Kafka buffers them and keeps them, so they can be replayed. The consumer is the analysis layer: it scores each account, extracts topics and sentiment, and writes to HBase. HBase is the storage layer. The consumer also exposes metrics that Prometheus scrapes and Grafana shows. Docker Compose is the automation layer, and one script runs the whole demo.
+Classic bots were easy to spot: brand-new accounts, default avatars, the same text posted again and again. Bots written by language models have normal-looking profiles and every post is unique. Looking at one account at a time no longer works.
 
-## 5. Why NoSQL here, not SQL
+## 5. Key idea: fake accounts act together
 
-Why a NoSQL store for this project. A relational database could hold this data, but the workload plays to HBase's strengths. Engagement events arrive as a continuous stream of writes. Topic totals are counters that change all the time, and HBase increments them atomically on the server instead of locking a row. Adding a new detection signal is just writing a new column, with no schema migration. And HBase splits its data across servers automatically as it grows. What we give up is joins, which SQL is best at, but we do not need them: each table's row key is designed for the one query that reads it.
+The key idea behind the name: coordinated inauthentic behaviour is a group pattern. One account can look normal, but a group of accounts that keeps engaging with the same tweets again and again gives the network away.
 
-## 6. Built for heavy write streams
+## 6. Rank topics by their share of fake engagement
 
-The four HBase features the design relies on. It is a wide-column store on top of Hadoop HDFS. Column families keep data that is read together in the same place. In HBase the row key is the main design decision, because rows are sorted by key: a topic-then-hour key makes a topic's history one contiguous scan. Atomic counters let the consumer increment topic totals on the server without reading them first. And HBase scales writes by splitting regions across servers.
+The goal is a ranking of topics by the share of their engagement that comes from suspicious accounts. The research question compares two ways of finding those accounts: profile signals, one account at a time, and coordination, accounts together.
 
-## 7. Four tables, keyed by reads
+## 7. CIB-Rank finds the topics a network is pushing
 
-The four HBase tables. Accounts and tweets are keyed by their IDs. Engagements use a composite key, topic then reversed timestamp then event ID, so the newest events of one topic come first in a scan. topic_stats has one row per topic per hour, with atomic counters for total and suspicious engagements and a sentiment sum. One design detail: counters only move when the engagement row is new. We tested replaying all the Kafka messages a second time, and the totals stayed exactly the same.
+CIB-Rank works in three steps. It streams every engagement event, scores the account behind each one with a profile score and a coordination score, and ranks topics by the share of their engagement that comes from suspicious accounts.
 
-## 8. Two scores per account
+## 8. Tools and technologies
 
-Each account gets two scores. The profile bot score is a weighted average of seven classic signals from the account itself. The coordination score looks at behaviour across accounts. An engagement counts as suspicious if either score reaches 0.6, and a topic's suspicious ratio is the share of its engagements that are suspicious. These are heuristics: a high score is evidence, not proof.
+The stack: Python for the code, Apache Kafka for the event stream, Apache HBase for storage, Prometheus and Grafana for the live dashboard, and Docker Compose to start everything with one command. pytest runs 33 automated tests, and fox8-23 is the labelled dataset used for the results.
 
-## 9. Partners keep meeting
+## 9. Why HBase for this data
 
-How the coordination score works, in three steps. For every tweet we keep the set of accounts that engaged with it. When a new account engages, we add one to the count of every pair it forms with the accounts already there. A pair that reaches three shared tweets becomes partners. An account with three or more partners is coordinated. Counting repeated pairs instead of busy tweets matters: a viral post brings thousands of strangers together once, while a network brings the same accounts together again and again. Viral tweets with more than 200 engagers are skipped. The score is computed while streaming, so an account's first engagements score low until its network shows up.
+Why HBase. The data arrives as a continuous stream of writes, topic totals are counters that change all the time, new detection signals mean new columns, and the data keeps growing. HBase handles each of these well. What it gives up is joins, which we do not need, because each table's row key is designed for the one query that reads it.
 
-## 10. Tested on a real botnet
+## 10. Architecture
 
-For real data we used fox8-23, published in 2023 by Indiana University's Observatory on Social Media. It contains 1,140 bots from one network that used ChatGPT to write its posts, and 1,140 human accounts from four older labelled datasets: 368 thousand tweets in total, with full profiles. We chose it over the Cresci 2017 set because it is newer and because it is a real coordinated network, which is exactly what CIB-Rank is meant to find. Each tweet was converted into one engagement event: a retweet, a reply or a post.
+The architecture. Tweets are read from a CSV and published to a Kafka topic as engagement events. The analysis service consumes them, scores the account behind each one, and writes to HBase. It also exposes metrics that Prometheus collects. The output is the topic ranking, shown live in Grafana and printed by a report command.
 
-## 11. Profiles miss LLM bots
+## 11. Four HBase tables
 
-The first finding. Using only the profile signals, the score caught 18 of the 1,140 bots: 1.6 percent. The table shows why. The bots look a little newer and use the default avatar more, but on most signals they are close to the humans. And because ChatGPT writes each post, they almost never repeat text, so the duplicate-text signal is nearly zero. This matches the dataset paper, which reports that state-of-the-art detectors fail on these accounts.
+The four tables. Accounts and tweets are keyed by their IDs. Engagements use a composite key, topic then reversed time then event ID, so the newest events of a topic come first in one scan. topic_stats has one row per topic per hour, with counters for total and suspicious engagements. The dashboard only reads that small table.
 
-## 12. Coordination catches 98%
+## 12. Two scores per account
 
-The second finding. Adding the coordination score takes recall from 1.6 percent to 98.2 percent, at 95.1 percent precision: 1,120 of the 1,140 bots are found, against 18 before, about 62 times more. The cost is 58 humans flagged by mistake, about 5 percent, which we come back to on the limits slide. The whole 368 thousand events run through the evaluation in about 35 seconds.
+Each account gets two scores. The profile score combines seven signals from the account itself, such as account age, follower ratio, digits in the username and text copied by other accounts. The coordination score counts partners: two accounts that engage with the same three tweets become partners, and three or more partners means coordinated. Posts with more than 200 engagers are ignored, because strangers meet there once. An engagement is suspicious when either score reaches 0.6.
 
-## 13. The live dashboard
+## 13. How coordination partners are found
 
-This is the Grafana dashboard running on 45 thousand fox8 events, 20 per account, streamed through Kafka and HBase. Top left is the ranking: the share of each topic's engagement that is suspicious. Top right shows volume, where crypto and breaking news are the biggest topics. Bottom left is the ratio over time for the top ten topics, and bottom right the average sentiment per topic. Everything is provisioned automatically when the stack starts.
+How partners are found while the data streams in. For every tweet we keep the accounts that engaged with it. Each new engagement adds one to the count of every pair it forms. A pair that reaches three shared tweets becomes partners. Thousands of strangers can meet once on a viral post, but a network keeps meeting.
 
-## 14. Crypto niches top the list
+## 14. How to run it in 3 steps
 
-The resulting ranking from the live run. The niches with the highest share of suspicious engagement are all crypto: ripple, KuCoin, Binance Blockchain Week, crypto exchanges and bitcoin. That fits the fox8 network, which promoted crypto sites. The ratios are lower than the 98 percent account-level recall for two reasons: in a stream, a bot's early engagements are counted before its network is visible, and this demo sample keeps only 20 tweets per account, so accounts share fewer tweets.
+Running it takes three steps: clone the repository and install it in a virtual environment, run the demo script, which starts the Docker stack, loads the tweets and prints the ranking, then open the Grafana dashboard. The ranking can also be printed from the terminal at any time.
 
-## 15. How we know it works
+## 15. What you get after a run
 
-How we checked the system. There are 33 unit tests covering the scoring, the coordination tracker, replay and restart behaviour, and the dataset converter, and GitHub Actions runs them on every push. Two properties were checked on the live stack. Replay safety: running every Kafka message through a second time left the HBase totals exactly the same. Restart safety: the coordination state lives in memory, so on start the consumer now replays the Kafka topic to rebuild it before processing anything new. And the whole pipeline runs end to end on 45 thousand real events with one command.
+After a run there are four outputs: the ranking printed in the terminal, the live Grafana dashboard, the per-topic metrics in Prometheus, and the data itself in the four HBase tables.
 
-## 16. What the results don’t prove
+## 16. Tested on a real botnet: fox8-23
 
-Three honest limits. First, about 5 percent of humans are flagged, mostly tight communities that keep replying to the same conversations: a close-knit real group can look like a small network, so a flag should start an investigation, not end one. Second, the benchmark makes coordination easier to see than real life, because its human accounts were sampled from separate, older datasets and rarely overlap. The 98 percent is an upper bound. A fair test would need humans from the same time and conversations as the bots. Third, this is a single-node demo: HBase runs in one container, and real Twitter volume would need a proper cluster.
+The results use fox8-23, published in 2023 by Indiana University. It has 1,140 bots from one network that used ChatGPT to write its posts and promoted crypto and news sites, plus 1,140 labelled human accounts: 368 thousand tweets in total.
 
-## 17. One command runs it all
+## 17. Bots caught
 
-Demo time. One script starts the Docker stack, waits until HBase and Kafka answer, resets the tables and the Kafka topic for a clean run, starts the consumer, streams the events and prints the ranking. Then open Grafana for the live dashboard, and the HBase master UI to show the four tables.
+The main result. Profile signals alone catch 1.6 percent of the bots, 18 of 1,140, because these AI-written bots look human. Coordination alone catches 98.2 percent, and both together find 1,120 of the 1,140 bots at 95.1 percent precision. 58 humans, about 5 percent, are flagged by mistake: mostly tight groups replying to the same conversations.
 
-## 18. Thank
+## 18. The live dashboard
 
-Thank the audience and take questions. The code, the README with all results, and the instructions to reproduce them are in the public repository.
+The Grafana dashboard on a 45 thousand event sample of the dataset. Top left is the ranking, top right the volume of each topic, bottom left the ratio over time for the top ten topics, and bottom right the average sentiment.
+
+## 19. The most targeted niches
+
+The ranking on the dashboard sample. The niches with the highest share of suspicious engagement are all crypto: ripple, KuCoin, Binance Blockchain Week, crypto exchanges and bitcoin, which matches what the fox8 network promoted.
+
+## 20. Conclusion
+
+To conclude: CIB-Rank finds 98 percent of the bots in a real AI-powered botnet; looking at accounts as a group is what makes that possible, since profiles alone find 1.6 percent; and the niches it ranks highest are all crypto. Next steps would be testing with human accounts from the same conversations as the bots, and running HBase on a real cluster.
+
+## 21. Thank you!
+
+Thank the audience and take questions.
