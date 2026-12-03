@@ -20,7 +20,12 @@ def main() -> None:
     args = parser.parse_args()
 
     store = HBaseStore(HBASE_HOST, HBASE_PORT)
+    if b"topic_stats" not in store.connection.tables():
+        raise SystemExit("No data yet: start the consumer and ingest some events first.")
     rows = rank_topics(store.topic_totals(), args.min_engagements)[: args.top]
+    if not rows:
+        print(f"No topic has {args.min_engagements}+ engagements yet.")
+        return
     print(f"{'topic':<24}{'engagements':>12}{'suspicious':>12}{'ratio':>8}{'sentiment':>11}")
     for row in rows:
         print(f"#{row['topic']:<23}{row['total']:>12}{row['suspicious']:>12}"

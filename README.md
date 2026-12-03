@@ -1,6 +1,10 @@
 # CIB-Rank
 
+[![tests](https://github.com/loueylahwel/CIB-Rank/actions/workflows/tests.yml/badge.svg)](https://github.com/loueylahwel/CIB-Rank/actions/workflows/tests.yml)
+
 **Coordinated Inauthentic Behavior Rank**: a NoSQL (Apache HBase) pipeline that ranks Twitter topics and niches by how much of their engagement (likes, replies, retweets) comes from fake or bot-like accounts.
+
+> **Presentation:** [presentation/CIB-Rank.pdf](presentation/CIB-Rank.pdf) (18 slides) with [speaker notes](presentation/speaker-notes.md).
 
 > **Status: working prototype.** The full stack (Kafka → HBase → Prometheus → Grafana) runs end to end with one command, and the logic is covered by unit tests. The bundled sample data is **synthetic**, so its results show that the code works, not that any real topic is manipulated.
 
@@ -54,6 +58,8 @@ Two accounts become **coordination partners** once they have retweeted, replied 
 Counting repeated pairs, not just busy tweets, is deliberate. Thousands of strangers retweet the same viral post, but the same two strangers rarely meet again and again. Repeated co-engagement by the same pairs is the footprint of a network.
 
 The score is computed while streaming, from the evidence seen so far. An account's first engagements score low, and the score rises as the network reveals itself.
+
+**Restarts.** The partner and duplicate-text counts live in the consumer's memory. On start, the consumer replays the Kafka topic from the beginning into those counts, writing nothing to HBase, so a restarted consumer picks up where it left off (`--skip-rebuild` turns this off). On the 45k-event fox8 sample this takes a few seconds.
 
 ### Suspicious engagements
 
@@ -129,7 +135,7 @@ On the synthetic data the score separates bots from humans perfectly. That is ex
 ```bash
 docker compose up -d
 python -m cib_rank.admin wait                   # until HBase and Kafka answer
-python -m cib_rank.consumer --create-tables     # in a second terminal
+python -m cib_rank.consumer                     # in a second terminal
 python -m cib_rank.ingest data/sample_engagements.csv
 python -m cib_rank.report --min-engagements 20  # after events are processed
 ```
@@ -244,14 +250,23 @@ One row per engagement. Columns are listed in `cib_rank/ingest.py` (`EVENT_FIELD
 
 ## Known limitations
 
-- **Duplicate-text signal is per process.** The consumer keeps the text counts in memory, so a restart resets them.
 - **Simple topics.** Topics are hashtags plus a hand-written keyword list (`NICHE_KEYWORDS`). There is no automatic clustering.
 - **Simple sentiment.** The lexicon counts positive and negative words, so it misses negation and sarcasm. VADER is a stronger drop-in.
 - **Profile heuristics miss modern bots.** On fox8-23 they catch 1.6% of bots alone. The coordination score carries the detection (see above).
 - **Coordination flags real communities too.** About 5% of fox8-23 humans are flagged, mostly tight groups in the same conversations.
-- **Coordination state is in memory.** Like the duplicate-text counts, co-engagement pairs reset when the consumer restarts.
+- **Detection state is rebuilt by replay.** It survives restarts only while Kafka keeps the events (its retention period). Rebuild time grows with the topic.
 - **Single-node demo stack.** `harisekhon/hbase` runs HBase in one container. Fine for a demo, not for production.
 - **Replay safety assumes one writer per event.** Two consumers writing the same event at the same instant could still double-count.
+
+## Presentation
+
+The slides are plain HTML in `presentation/deck.html` (styles in `presentation/style.css`). Rebuild the PDF and speaker notes with:
+
+```bash
+python presentation/build_pdf.py
+```
+
+It needs Google Chrome or Chromium, and a network connection for the web fonts.
 
 ## Ethics and scope
 

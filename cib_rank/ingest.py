@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import json
 from collections.abc import Iterator
 
 from .config import KAFKA_TOPIC
@@ -34,6 +33,8 @@ def iter_csv(path: str) -> Iterator[dict]:
 def main() -> None:
     from kafka import KafkaProducer  # kafka-python
 
+    from .serde import JsonSerializer
+
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("csv_path")
     parser.add_argument("--bootstrap", default="localhost:9092")
@@ -42,7 +43,7 @@ def main() -> None:
 
     producer = KafkaProducer(
         bootstrap_servers=args.bootstrap,
-        value_serializer=lambda v: json.dumps(v).encode("utf-8"),
+        value_serializer=JsonSerializer(),
     )
     sent = 0
     for event in iter_csv(args.csv_path):

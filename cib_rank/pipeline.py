@@ -40,6 +40,21 @@ def parse_time(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+def observe_event(event: dict, duplicates: DuplicateTracker,
+                  coengagement: CoEngagementTracker | None = None) -> int:
+    """Feed one event to the in-memory trackers; write nothing.
+
+    Used by `process_event`, and on its own to rebuild the trackers after a
+    restart by replaying Kafka. Both trackers use sets, so seeing an event
+    twice changes nothing. Returns how many other accounts used the same text.
+    """
+    actor_id = str(event["actor_id"])
+    other_accounts = duplicates.observe(event.get("tweet_text", ""), actor_id)
+    if coengagement is not None and event.get("event_type") in CO_ENGAGEMENT_TYPES:
+        coengagement.observe(str(event["tweet_id"]), actor_id)
+    return other_accounts
+
+
 def process_event(event: dict, store, duplicates: DuplicateTracker,
                   coengagement: CoEngagementTracker | None = None) -> dict:
     """Score the actor, store the records, update topic counters.
@@ -63,12 +78,10 @@ def process_event(event: dict, store, duplicates: DuplicateTracker,
     latency = event.get("reply_latency_seconds")
     latency = float(latency) if latency not in (None, "") else None
 
-    other_accounts = duplicates.observe(event.get("tweet_text", ""), account.user_id)
+    other_accounts = observe_event(event, duplicates, coengagement)
     score = bot_score(account, ts, duplicate_count=other_accounts, reply_latency_seconds=latency)
     coordination = 0.0
     if coengagement is not None:
-        if event.get("event_type") in CO_ENGAGEMENT_TYPES:
-            coengagement.observe(str(event["tweet_id"]), account.user_id)
         coordination = coordination_score(coengagement.partners_of(account.user_id))
     suspicious = score >= SUSPICIOUS_THRESHOLD or coordination >= COORDINATION_THRESHOLD
 

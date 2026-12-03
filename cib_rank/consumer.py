@@ -2,13 +2,12 @@
 and expose Prometheus metrics.
 
 Usage:
-    python -m cib_rank.consumer --create-tables
+    python -m cib_rank.consumer [--skip-rebuild]
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 import os
 
 from prometheus_client import Gauge, start_http_server
@@ -16,7 +15,8 @@ from prometheus_client import Gauge, start_http_server
 from .config import (HBASE_HOST, HBASE_PORT, KAFKA_BOOTSTRAP, KAFKA_GROUP,
                      KAFKA_TOPIC, METRICS_PORT)
 from .coordination import CoEngagementTracker
-from .pipeline import DuplicateTracker, process_event
+from .pipeline import DuplicateTracker, observe_event, process_event
+from .serde import JsonDeserializer
 from .ranking import rank_topics
 from .store import HBaseStore
 
@@ -42,22 +42,55 @@ def refresh_metrics(store) -> None:
         AVG_SENTIMENT.labels(topic=row["topic"]).set(row["avg_sentiment"])
 
 
-def run(create_tables: bool) -> None:
+def rebuild_state(duplicates: DuplicateTracker, coengagement: CoEngagementTracker) -> int:
+    """Replay the Kafka topic from the start into the in-memory trackers.
+
+    Writes nothing to HBase. Without this, a restarted consumer forgets every
+    coordination partner and duplicate text it had seen. Returns the number of
+    past events replayed.
+    """
+    from kafka import KafkaConsumer, TopicPartition
+
+    reader = KafkaConsumer(bootstrap_servers=KAFKA_BOOTSTRAP, group_id=None,
+                           enable_auto_commit=False, value_deserializer=JsonDeserializer())
+    try:
+        if KAFKA_TOPIC not in reader.topics():
+            return 0
+        partitions = [TopicPartition(KAFKA_TOPIC, p)
+                      for p in reader.partitions_for_topic(KAFKA_TOPIC) or []]
+        reader.assign(partitions)
+        end = reader.end_offsets(partitions)
+        reader.seek_to_beginning(*partitions)
+        replayed = 0
+        while any(reader.position(tp) < end[tp] for tp in partitions):
+            for tp, records in reader.poll(timeout_ms=POLL_TIMEOUT_MS).items():
+                for record in records:
+                    if record.offset < end[tp]:
+                        observe_event(record.value, duplicates, coengagement)
+                        replayed += 1
+        return replayed
+    finally:
+        reader.close()
+
+
+def run(rebuild: bool = True) -> None:
     from kafka import KafkaConsumer
 
     store = HBaseStore(HBASE_HOST, HBASE_PORT)
-    if create_tables:
-        store.create_tables()
+    store.create_tables()  # idempotent: only creates what is missing
 
     duplicates = DuplicateTracker()
     coengagement = CoEngagementTracker()
+    if rebuild:
+        replayed = rebuild_state(duplicates, coengagement)
+        print(f"Rebuilt detection state from {replayed} past events", flush=True)
     start_http_server(METRICS_PORT)
     consumer = KafkaConsumer(
         KAFKA_TOPIC,
         bootstrap_servers=KAFKA_BOOTSTRAP,
         group_id=KAFKA_GROUP,
         auto_offset_reset="earliest",
-        value_deserializer=lambda v: json.loads(v.decode("utf-8")),
+        value_deserializer=JsonDeserializer(),
     )
     print(f"Consuming '{KAFKA_TOPIC}', metrics on :{METRICS_PORT}", flush=True)
     refresh_metrics(store)  # show what is already in HBase right away
@@ -82,10 +115,12 @@ def run(create_tables: bool) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--create-tables", action="store_true",
-                        help="create the HBase tables if they do not exist")
+    # Kept so older commands still work; tables are now always created when missing.
+    parser.add_argument("--create-tables", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--skip-rebuild", action="store_true",
+                        help="do not replay Kafka to rebuild the coordination state on start")
     args = parser.parse_args()
-    run(create_tables=args.create_tables)
+    run(rebuild=not args.skip_rebuild)
 
 
 if __name__ == "__main__":
