@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/loueylahwel/SUS/actions/workflows/tests.yml/badge.svg)](https://github.com/loueylahwel/SUS/actions/workflows/tests.yml)
 
-**SUS** flags the suspicious accounts behind a trend: a NoSQL (Apache HBase) pipeline that ranks Twitter topics and niches by how much of their engagement (likes, replies, retweets) comes from fake or bot-like accounts.
+**SUS** flags the suspicious accounts behind a trend: a streaming pipeline (Kafka → Apache HBase → Grafana) that ranks Twitter topics and niches by how much of their engagement (likes, replies, retweets) comes from fake or bot-like accounts.
 
 > **Presentation:** [presentation/Sus.pdf](presentation/Sus.pdf) (18 slides) with [speaker notes](presentation/speaker-notes.md).
 
