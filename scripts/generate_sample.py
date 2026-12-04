@@ -15,7 +15,7 @@ import csv
 import random
 from datetime import datetime, timedelta, timezone
 
-from cib_rank.ingest import EVENT_FIELDS
+from sus.ingest import EVENT_FIELDS
 
 HUMAN_TOPICS = ["cooking", "gardening", "fitness", "photography"]
 BOT_TOPICS = ["crypto", "nft"]

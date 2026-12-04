@@ -1,6 +1,6 @@
-from cib_rank.coordination import CoEngagementTracker, coordination_score
-from cib_rank.pipeline import DuplicateTracker, process_event
-from cib_rank.store import MemoryStore
+from sus.coordination import CoEngagementTracker, coordination_score
+from sus.pipeline import DuplicateTracker, process_event
+from sus.store import MemoryStore
 
 
 def test_pair_becomes_partners_after_min_shared_tweets():

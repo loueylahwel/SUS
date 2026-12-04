@@ -1,7 +1,7 @@
 import csv
 
-from cib_rank.evaluate import evaluate
-from cib_rank.ingest import EVENT_FIELDS
+from sus.evaluate import evaluate
+from sus.ingest import EVENT_FIELDS
 from scripts.generate_sample import generate
 
 

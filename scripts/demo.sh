@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command CIB-Rank demo:
+# One-command SUS demo:
 #   1. start the Docker stack        4. publish the sample CSV to Kafka
 #   2. wait for HBase and Kafka      5. wait for processing, print the ranking
 #   3. reset data, start consumer    6. leave consumer + dashboards running
@@ -21,7 +21,7 @@ echo "==> Starting the Docker stack"
 docker compose up -d
 
 echo "==> Waiting for HBase and Kafka"
-"$PY" -m cib_rank.admin wait
+"$PY" -m sus.admin wait
 
 if [ ! -f "$CSV" ]; then
   echo "==> Generating synthetic sample data"
@@ -32,23 +32,23 @@ echo "==> Resetting HBase tables and the Kafka topic (clean demo run)"
 if [ -f .consumer.pid ] && kill -0 "$(cat .consumer.pid)" 2>/dev/null; then
   kill "$(cat .consumer.pid)"
 fi
-"$PY" -m cib_rank.admin reset
+"$PY" -m sus.admin reset
 
 echo "==> Starting the consumer (log: consumer.log)"
-CIB_KAFKA_GROUP="cib-rank-demo-$(date +%s)" nohup "$PY" -u -m cib_rank.consumer > consumer.log 2>&1 &
+SUS_KAFKA_GROUP="sus-demo-$(date +%s)" nohup "$PY" -u -m sus.consumer > consumer.log 2>&1 &
 echo $! > .consumer.pid
 sleep 3
 
 echo "==> Publishing $CSV to Kafka"
-"$PY" -m cib_rank.ingest "$CSV"
+"$PY" -m sus.ingest "$CSV"
 
 echo "==> Waiting for the consumer to finish"
-"$PY" -m cib_rank.admin settle
+"$PY" -m sus.admin settle
 
 echo
-"$PY" -m cib_rank.report --min-engagements 20
+"$PY" -m sus.report --min-engagements 20
 echo
-echo "Grafana:    http://localhost:${CIB_GRAFANA_PORT:-3030}/d/cib-rank   (admin / admin)"
+echo "Grafana:    http://localhost:${SUS_GRAFANA_PORT:-3030}/d/sus   (admin / admin)"
 echo "Prometheus: http://localhost:9091"
 echo "HBase UI:   http://localhost:16010"
 echo "The consumer keeps running (pid $(cat .consumer.pid)). Stop it with: kill \$(cat .consumer.pid)"

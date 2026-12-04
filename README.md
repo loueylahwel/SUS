@@ -1,8 +1,8 @@
-# CIB-Rank
+# SUS
 
-[![tests](https://github.com/loueylahwel/CIB-Rank/actions/workflows/tests.yml/badge.svg)](https://github.com/loueylahwel/CIB-Rank/actions/workflows/tests.yml)
+[![tests](https://github.com/loueylahwel/SUS/actions/workflows/tests.yml/badge.svg)](https://github.com/loueylahwel/SUS/actions/workflows/tests.yml)
 
-**Coordinated Inauthentic Behavior Rank**: a NoSQL (Apache HBase) pipeline that ranks Twitter topics and niches by how much of their engagement (likes, replies, retweets) comes from fake or bot-like accounts.
+**SUS** flags the suspicious accounts behind a trend: a NoSQL (Apache HBase) pipeline that ranks Twitter topics and niches by how much of their engagement (likes, replies, retweets) comes from fake or bot-like accounts.
 
 > **Presentation:** [presentation/Sus.pdf](presentation/Sus.pdf) (18 slides) with [speaker notes](presentation/speaker-notes.md).
 
@@ -28,16 +28,16 @@ CSV / Twitter data ─► ingest.py ─► Kafka topic "engagements"
 | Layer | File | Role |
 |---|---|---|
 | Automation | `docker-compose.yml`, `scripts/demo.sh` | HBase (+ZooKeeper, Thrift), Kafka, Prometheus, Grafana; one-command demo |
-| Ingestion | `cib_rank/ingest.py` | Reads engagement events from CSV, publishes to Kafka |
-| Analysis | `cib_rank/consumer.py`, `pipeline.py` | Scores each account, extracts topics and sentiment, stores results |
-| Scoring | `cib_rank/scoring.py` | Heuristic bot score in [0, 1] from 7 profile signals |
-| Coordination | `cib_rank/coordination.py` | Co-engagement partners: accounts that repeatedly engage with the same tweets |
-| Topics | `cib_rank/topics.py` | Hashtags plus keywords mapped to niches (`bitcoin` → `crypto`) |
-| Sentiment | `cib_rank/sentiment.py` | Lexicon-based score in [-1, 1] |
-| Storage | `cib_rank/store.py`, `keys.py` | HBase backend (plus an in-memory backend for tests) |
-| Ranking | `cib_rank/ranking.py`, `report.py` | Topics sorted by suspicious-engagement ratio |
+| Ingestion | `sus/ingest.py` | Reads engagement events from CSV, publishes to Kafka |
+| Analysis | `sus/consumer.py`, `pipeline.py` | Scores each account, extracts topics and sentiment, stores results |
+| Scoring | `sus/scoring.py` | Heuristic bot score in [0, 1] from 7 profile signals |
+| Coordination | `sus/coordination.py` | Co-engagement partners: accounts that repeatedly engage with the same tweets |
+| Topics | `sus/topics.py` | Hashtags plus keywords mapped to niches (`bitcoin` → `crypto`) |
+| Sentiment | `sus/sentiment.py` | Lexicon-based score in [-1, 1] |
+| Storage | `sus/store.py`, `keys.py` | HBase backend (plus an in-memory backend for tests) |
+| Ranking | `sus/ranking.py`, `report.py` | Topics sorted by suspicious-engagement ratio |
 | Visualization | `grafana/` | Pre-provisioned Prometheus data source and dashboard |
-| Evaluation | `cib_rank/evaluate.py` | Precision and recall against labelled data |
+| Evaluation | `sus/evaluate.py` | Precision and recall against labelled data |
 
 ### Bot score signals
 
@@ -96,7 +96,7 @@ Then open:
 
 | Service | URL |
 |---|---|
-| Grafana dashboard | http://localhost:3030/d/cib-rank (opens read-only without a login; `admin` / `admin` to edit, local only) |
+| Grafana dashboard | http://localhost:3030/d/sus (opens read-only without a login; `admin` / `admin` to edit, local only) |
 | Prometheus | http://localhost:9091 |
 | HBase master UI | http://localhost:16010 |
 
@@ -125,7 +125,7 @@ python -m pytest -q
 
 ```bash
 python -m scripts.generate_sample --out data/sample_engagements.csv
-python -m cib_rank.evaluate data/sample_engagements.csv
+python -m sus.evaluate data/sample_engagements.csv
 ```
 
 On the synthetic data the score separates bots from humans perfectly. That is expected, because the generator was written to produce the patterns the heuristics look for. **It is not evidence that the heuristics work on real Twitter data.** For that, see [Results on real data](#results-on-real-data-fox8-23) below.
@@ -134,13 +134,13 @@ On the synthetic data the score separates bots from humans perfectly. That is ex
 
 ```bash
 docker compose up -d
-python -m cib_rank.admin wait                   # until HBase and Kafka answer
-python -m cib_rank.consumer                     # in a second terminal
-python -m cib_rank.ingest data/sample_engagements.csv
-python -m cib_rank.report --min-engagements 20  # after events are processed
+python -m sus.admin wait                   # until HBase and Kafka answer
+python -m sus.consumer                     # in a second terminal
+python -m sus.ingest data/sample_engagements.csv
+python -m sus.report --min-engagements 20  # after events are processed
 ```
 
-The consumer serves Prometheus metrics on port 8000: `cib_topic_suspicious_ratio`, `cib_topic_engagements_total` and `cib_topic_avg_sentiment`, each labelled by `topic`. Prometheus scrapes them and the provisioned Grafana dashboard shows them.
+The consumer serves Prometheus metrics on port 8000: `sus_topic_suspicious_ratio`, `sus_topic_engagements_total` and `sus_topic_avg_sentiment`, each labelled by `topic`. Prometheus scrapes them and the provisioned Grafana dashboard shows them.
 
 ### Ports
 
@@ -149,7 +149,7 @@ The consumer serves Prometheus metrics on port 8000: `cib_topic_suspicious_ratio
 | 9090 | HBase Thrift gateway (used by `happybase`) |
 | 9091 | Prometheus (moved off 9090) |
 | 9092 | Kafka |
-| 3030 | Grafana (set `CIB_GRAFANA_PORT` to change) |
+| 3030 | Grafana (set `SUS_GRAFANA_PORT` to change) |
 | 8000 | Consumer metrics |
 | 16010 | HBase master UI |
 
@@ -165,7 +165,7 @@ curl -L -o data/raw/fox8/fox8_23_dataset.ndjson.gz \
   "https://zenodo.org/records/8035290/files/fox8_23_dataset.ndjson.gz?download=1"
 md5sum data/raw/fox8/fox8_23_dataset.ndjson.gz   # 15fe7f6fbd610084283587f97984792b
 python -m scripts.convert_fox8 data/raw/fox8/fox8_23_dataset.ndjson.gz --out data/fox8_events.csv
-python -m cib_rank.evaluate data/fox8_events.csv
+python -m sus.evaluate data/fox8_events.csv
 ```
 
 The converter turns each tweet into one engagement event (retweet, reply or post). Add `--max-tweets-per-user 20` for a 45k-event file that is quick to run through the live stack. The raw and converted files are not committed (`data/raw/`, `data/fox8_events*.csv`).
@@ -197,7 +197,7 @@ The fox8 bots have ordinary-looking profiles, and because ChatGPT writes each po
 
 ### The coordination score catches them
 
-`python -m cib_rank.evaluate data/fox8_events.csv` on all 2,279 accounts with tweets:
+`python -m sus.evaluate data/fox8_events.csv` on all 2,279 accounts with tweets:
 
 | Detector | Precision | Recall | Bots caught | Humans wrongly flagged |
 |---|---|---|---|---|
@@ -227,26 +227,26 @@ These ratios are lower than the account-level recall for two reasons. The sample
 
 ## Configuration
 
-Environment variables (defaults in `cib_rank/config.py`):
+Environment variables (defaults in `sus/config.py`):
 
 | Variable | Default |
 |---|---|
-| `CIB_KAFKA_BOOTSTRAP` | `localhost:9092` |
-| `CIB_KAFKA_TOPIC` | `engagements` |
-| `CIB_KAFKA_GROUP` | `cib-rank-analysis` |
-| `CIB_HBASE_HOST` | `localhost` |
-| `CIB_HBASE_PORT` | `9090` |
-| `CIB_METRICS_PORT` | `8000` |
-| `CIB_MIN_TOPIC_ENGAGEMENTS` | `20` (topics below this are not exported as metrics) |
-| `CIB_SETTLE_TIMEOUT` | `1800` seconds (`admin settle`) |
-| `CIB_GRAFANA_PORT` | `3030` |
+| `SUS_KAFKA_BOOTSTRAP` | `localhost:9092` |
+| `SUS_KAFKA_TOPIC` | `engagements` |
+| `SUS_KAFKA_GROUP` | `sus-analysis` |
+| `SUS_HBASE_HOST` | `localhost` |
+| `SUS_HBASE_PORT` | `9090` |
+| `SUS_METRICS_PORT` | `8000` |
+| `SUS_MIN_TOPIC_ENGAGEMENTS` | `20` (topics below this are not exported as metrics) |
+| `SUS_SETTLE_TIMEOUT` | `1800` seconds (`admin settle`) |
+| `SUS_GRAFANA_PORT` | `3030` |
 
 ## Input format
 
-One row per engagement. Columns are listed in `cib_rank/ingest.py` (`EVENT_FIELDS`):
+One row per engagement. Columns are listed in `sus/ingest.py` (`EVENT_FIELDS`):
 `event_id, timestamp, event_type, tweet_id, tweet_text, author_id, actor_id, actor_username, actor_created_at, actor_followers, actor_following, actor_statuses, actor_default_avatar, reply_latency_seconds`.
 
-`is_bot_truth` (0/1) is optional. It is used only by `cib_rank.evaluate`, never by the pipeline.
+`is_bot_truth` (0/1) is optional. It is used only by `sus.evaluate`, never by the pipeline.
 
 ## Known limitations
 

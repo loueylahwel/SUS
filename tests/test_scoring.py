@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from cib_rank.scoring import SUSPICIOUS_THRESHOLD, WEIGHTS, Account, bot_score, signal_scores
+from sus.scoring import SUSPICIOUS_THRESHOLD, WEIGHTS, Account, bot_score, signal_scores
 
 NOW = datetime(2026, 11, 14, 12, 0, tzinfo=timezone.utc)
 

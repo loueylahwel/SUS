@@ -20,4 +20,4 @@ jobs:
       - name: Unit tests (no Docker needed)
         run: python -m pytest -q
       - name: Evaluate on the synthetic sample
-        run: python -m cib_rank.evaluate data/sample_engagements.csv
+        run: python -m sus.evaluate data/sample_engagements.csv

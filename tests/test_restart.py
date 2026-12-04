@@ -1,9 +1,9 @@
 """A restarted consumer must reach the same detection state as one that never stopped."""
 
-from cib_rank.coordination import CoEngagementTracker
-from cib_rank.pipeline import DuplicateTracker, observe_event, process_event
-from cib_rank.serde import JsonDeserializer, JsonSerializer
-from cib_rank.store import MemoryStore
+from sus.coordination import CoEngagementTracker
+from sus.pipeline import DuplicateTracker, observe_event, process_event
+from sus.serde import JsonDeserializer, JsonSerializer
+from sus.store import MemoryStore
 
 
 def _event(i, actor, tweet, etype="retweet", text=None):

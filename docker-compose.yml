@@ -1,5 +1,7 @@
-# Local stack for CIB-Rank: HBase (Thrift on 9090), Kafka, Prometheus, Grafana.
+# Local stack for SUS: HBase (Thrift on 9090), Kafka, Prometheus, Grafana.
 # The Python ingestion/analysis code runs on the host and connects to these ports.
+name: sus
+
 services:
   hbase:
     image: harisekhon/hbase:2.1
@@ -39,7 +41,7 @@ services:
   grafana:
     image: grafana/grafana:11.1.0
     ports:
-      - "${CIB_GRAFANA_PORT:-3030}:3000"   # 3000 is often taken by web dev servers
+      - "${SUS_GRAFANA_PORT:-3030}:3000"   # 3000 is often taken by web dev servers
     environment:
       GF_SECURITY_ADMIN_PASSWORD: "admin"  # local demo only
       # Read-only viewing without a login, so the dashboard opens straight away in a demo.

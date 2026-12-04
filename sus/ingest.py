@@ -1,7 +1,7 @@
 """Ingestion: read engagement events from a CSV file and publish them to Kafka.
 
 Usage:
-    python -m cib_rank.ingest data/sample_engagements.csv --bootstrap localhost:9092
+    python -m sus.ingest data/sample_engagements.csv --bootstrap localhost:9092
 """
 
 from __future__ import annotations

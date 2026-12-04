@@ -1,10 +1,10 @@
 from datetime import datetime, timezone
 
-from cib_rank import keys
-from cib_rank.pipeline import DuplicateTracker, process_event
-from cib_rank.ranking import rank_topics
-from cib_rank.store import MemoryStore
-from cib_rank.topics import extract_topics
+from sus import keys
+from sus.pipeline import DuplicateTracker, process_event
+from sus.ranking import rank_topics
+from sus.store import MemoryStore
+from sus.topics import extract_topics
 
 TS = "2026-11-14T12:00:00Z"
 
@@ -75,7 +75,7 @@ def test_hashtag_text_is_not_matched_as_keyword():
 
 
 def test_sentiment_score_range_and_sign():
-    from cib_rank.sentiment import sentiment_score
+    from sus.sentiment import sentiment_score
     assert sentiment_score("I love this, great work") > 0
     assert sentiment_score("this is a scam, terrible") < 0
     assert sentiment_score("the sky is blue") == 0.0

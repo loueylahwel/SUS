@@ -9,7 +9,7 @@ Three detectors are reported per account:
 - combined:     either of the two (what the pipeline uses)
 
 Usage:
-    python -m cib_rank.evaluate data/sample_engagements.csv
+    python -m sus.evaluate data/sample_engagements.csv
 """
 
 from __future__ import annotations

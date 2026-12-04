@@ -1,8 +1,8 @@
 {
-  "uid": "cib-rank",
-  "title": "CIB-Rank: Suspicious Engagement by Topic",
+  "uid": "sus",
+  "title": "SUS: Suspicious Engagement by Topic",
   "tags": [
-    "cib-rank"
+    "sus"
   ],
   "timezone": "browser",
   "schemaVersion": 39,
@@ -25,12 +25,12 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "cib-prometheus"
+        "uid": "sus-prometheus"
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "sort_desc(cib_topic_suspicious_ratio)",
+          "expr": "sort_desc(sus_topic_suspicious_ratio)",
           "instant": true,
           "legendFormat": "#{{topic}}"
         }
@@ -85,12 +85,12 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "cib-prometheus"
+        "uid": "sus-prometheus"
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "sort_desc(cib_topic_engagements_total)",
+          "expr": "sort_desc(sus_topic_engagements_total)",
           "instant": true,
           "legendFormat": "#{{topic}}"
         }
@@ -130,12 +130,12 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "cib-prometheus"
+        "uid": "sus-prometheus"
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "topk(10, cib_topic_suspicious_ratio)",
+          "expr": "topk(10, sus_topic_suspicious_ratio)",
           "legendFormat": "#{{topic}}"
         }
       ],
@@ -174,12 +174,12 @@
       },
       "datasource": {
         "type": "prometheus",
-        "uid": "cib-prometheus"
+        "uid": "sus-prometheus"
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "sort_desc(cib_topic_avg_sentiment)",
+          "expr": "sort_desc(sus_topic_avg_sentiment)",
           "instant": true,
           "legendFormat": "#{{topic}}"
         }

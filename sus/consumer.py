@@ -2,7 +2,7 @@
 and expose Prometheus metrics.
 
 Usage:
-    python -m cib_rank.consumer [--skip-rebuild]
+    python -m sus.consumer [--skip-rebuild]
 """
 
 from __future__ import annotations
@@ -21,17 +21,17 @@ from .ranking import rank_topics
 from .store import HBaseStore
 
 SUSPICIOUS_RATIO = Gauge(
-    "cib_topic_suspicious_ratio", "Share of engagements from suspicious accounts", ["topic"])
+    "sus_topic_suspicious_ratio", "Share of engagements from suspicious accounts", ["topic"])
 TOPIC_TOTAL = Gauge(
-    "cib_topic_engagements_total", "Engagements seen per topic", ["topic"])
+    "sus_topic_engagements_total", "Engagements seen per topic", ["topic"])
 AVG_SENTIMENT = Gauge(
-    "cib_topic_avg_sentiment", "Average sentiment of engaged tweets, -1 to 1", ["topic"])
+    "sus_topic_avg_sentiment", "Average sentiment of engaged tweets, -1 to 1", ["topic"])
 
 # A full HBase scan is expensive, so the gauges are refreshed every
 # REFRESH_EVERY events, and also whenever the topic goes quiet.
 REFRESH_EVERY = 50
 POLL_TIMEOUT_MS = 1000
-MIN_TOPIC_ENGAGEMENTS = int(os.getenv("CIB_MIN_TOPIC_ENGAGEMENTS", "20"))
+MIN_TOPIC_ENGAGEMENTS = int(os.getenv("SUS_MIN_TOPIC_ENGAGEMENTS", "20"))
 
 
 def refresh_metrics(store) -> None:

@@ -1,4 +1,4 @@
-/* CIB-Rank slides: one 1920×1080 page per <section>, printed to PDF by build_pdf.py */
+/* SUS slides: one 1920×1080 page per <section>, printed to PDF by build_pdf.py */
 @page { size: 1920px 1080px; margin: 0; }
 
 :root {

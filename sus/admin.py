@@ -1,9 +1,9 @@
 """Small admin helpers used by scripts/demo.sh.
 
 Usage:
-    python -m cib_rank.admin wait      # wait until HBase Thrift and Kafka answer
-    python -m cib_rank.admin reset     # drop + recreate HBase tables, delete the Kafka topic
-    python -m cib_rank.admin settle    # wait until the topic counters stop changing
+    python -m sus.admin wait      # wait until HBase Thrift and Kafka answer
+    python -m sus.admin reset     # drop + recreate HBase tables, delete the Kafka topic
+    python -m sus.admin settle    # wait until the topic counters stop changing
 """
 
 from __future__ import annotations
@@ -66,7 +66,7 @@ def reset() -> None:
 
 def settle(quiet_seconds: float = 10, timeout: float | None = None) -> None:
     """Return once the summed topic counters have not changed for `quiet_seconds`."""
-    timeout = timeout or float(os.getenv("CIB_SETTLE_TIMEOUT", "1800"))
+    timeout = timeout or float(os.getenv("SUS_SETTLE_TIMEOUT", "1800"))
     store = HBaseStore(HBASE_HOST, HBASE_PORT)
     deadline = time.time() + timeout
     next_report = time.time() + 30

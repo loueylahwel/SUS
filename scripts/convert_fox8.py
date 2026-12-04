@@ -1,4 +1,4 @@
-"""Convert the fox8-23 dataset into CIB-Rank's engagement CSV.
+"""Convert the fox8-23 dataset into SUS's engagement CSV.
 
 fox8-23 (Yang & Menczer, 2023, CC BY 4.0): 1,140 ChatGPT-powered bots from one
 coordinated network ("fox8") and 1,140 human accounts, each with up to 200
@@ -29,7 +29,7 @@ import gzip
 import json
 from datetime import datetime
 
-from cib_rank.ingest import EVENT_FIELDS
+from sus.ingest import EVENT_FIELDS
 
 EXTRA_FIELDS = ["is_bot_truth", "source_dataset"]
 _TWITTER_TIME = "%a %b %d %H:%M:%S %z %Y"

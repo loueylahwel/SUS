@@ -1,7 +1,7 @@
 """Print the topic ranking from HBase.
 
 Usage:
-    python -m cib_rank.report --min-engagements 20 --top 10
+    python -m sus.report --min-engagements 20 --top 10
 """
 
 from __future__ import annotations

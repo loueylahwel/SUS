@@ -2,7 +2,7 @@
 
 Every signal is mapped to [0, 1] (1 = very suspicious) and combined as a
 weighted average. The result is a heuristic score, not proof that an account
-is fake: measure it with `cib_rank.evaluate` before drawing conclusions.
+is fake: measure it with `sus.evaluate` before drawing conclusions.
 """
 
 from __future__ import annotations
