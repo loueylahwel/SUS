@@ -1,10 +1,10 @@
-# CIB-Rank: speaker notes
+# Sus: speaker notes
 
 Generated from `presentation/deck.html` by `build_pdf.py`.
 
-## 1. CIB-Rank
+## 1. Sus
 
-Introduce the project: CIB-Rank, short for Coordinated Inauthentic Behavior Rank. It ranks Twitter topics by how much of their engagement comes from fake or coordinated accounts.
+Introduce the project: Sus. It flags the suspicious accounts behind a trend and ranks Twitter topics by how much of their engagement comes from fake or coordinated accounts.
 
 ## 2. Outline
 
@@ -26,9 +26,9 @@ The key idea behind the name: coordinated inauthentic behaviour is a group patte
 
 The goal is a ranking of topics by the share of their engagement that comes from suspicious accounts. The research question compares two ways of finding those accounts: profile signals, one account at a time, and coordination, accounts together.
 
-## 7. CIB-Rank finds the topics a network is pushing
+## 7. Sus finds the topics a network is pushing
 
-CIB-Rank works in three steps. It streams every engagement event, scores the account behind each one with a profile score and a coordination score, and ranks topics by the share of their engagement that comes from suspicious accounts.
+Sus works in three steps. It streams every engagement event, scores the account behind each one with a profile score and a coordination score, and ranks topics by the share of their engagement that comes from suspicious accounts.
 
 ## 8. Tools and technologies
 

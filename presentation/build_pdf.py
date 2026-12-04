@@ -4,7 +4,7 @@ Usage (from the repository root):
     python presentation/build_pdf.py
 
 Writes:
-    presentation/CIB-Rank.pdf        one 1920×1080 page per slide
+    presentation/Sus.pdf             one 1920×1080 page per slide
     presentation/speaker-notes.md    the <aside> notes of each slide
 
 Needs Google Chrome or Chromium on the PATH. Fonts load from Google Fonts,
@@ -21,7 +21,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 DECK = HERE / "deck.html"
-PDF = HERE / "CIB-Rank.pdf"
+PDF = HERE / "Sus.pdf"
 NOTES = HERE / "speaker-notes.md"
 BROWSERS = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]
 
@@ -57,7 +57,7 @@ class _NotesParser(html.parser.HTMLParser):
 def write_notes() -> int:
     parser = _NotesParser()
     parser.feed(DECK.read_text(encoding="utf-8"))
-    lines = ["# CIB-Rank: speaker notes", "",
+    lines = ["# Sus: speaker notes", "",
              "Generated from `presentation/deck.html` by `build_pdf.py`.", ""]
     for number, slide in enumerate(parser.slides, start=1):
         lines += [f"## {number}. {slide['title'].strip()}", "", " ".join(slide["notes"].split()), ""]
