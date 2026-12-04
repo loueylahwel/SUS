@@ -57,7 +57,7 @@ class _NotesParser(html.parser.HTMLParser):
 def write_notes() -> int:
     parser = _NotesParser()
     parser.feed(DECK.read_text(encoding="utf-8"))
-    lines = ["# Sus: speaker notes", "",
+    lines = ["# SUS: speaker notes", "",
              "Generated from `presentation/deck.html` by `build_pdf.py`.", ""]
     for number, slide in enumerate(parser.slides, start=1):
         lines += [f"## {number}. {slide['title'].strip()}", "", " ".join(slide["notes"].split()), ""]

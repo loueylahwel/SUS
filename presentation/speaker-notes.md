@@ -1,10 +1,10 @@
-# Sus: speaker notes
+# SUS: speaker notes
 
 Generated from `presentation/deck.html` by `build_pdf.py`.
 
-## 1. Sus
+## 1. SUS
 
-Introduce the project: Sus. It flags the suspicious accounts behind a trend and ranks Twitter topics by how much of their engagement comes from fake or coordinated accounts.
+Introduce the project: SUS. It flags the suspicious accounts behind a trend and ranks Twitter topics by how much of their engagement comes from fake or coordinated accounts.
 
 ## 2. Outline
 
@@ -26,9 +26,9 @@ The key idea behind the name: coordinated inauthentic behaviour is a group patte
 
 The goal is a ranking of topics by the share of their engagement that comes from suspicious accounts. The research question compares two ways of finding those accounts: profile signals, one account at a time, and coordination, accounts together.
 
-## 7. Sus finds the topics a network is pushing
+## 7. SUS finds the topics a network is pushing
 
-Sus works in three steps. It streams every engagement event, scores the account behind each one with a profile score and a coordination score, and ranks topics by the share of their engagement that comes from suspicious accounts.
+SUS works in three steps. It streams every engagement event, scores the account behind each one with a profile score and a coordination score, and ranks topics by the share of their engagement that comes from suspicious accounts.
 
 ## 8. Tools and technologies
 
