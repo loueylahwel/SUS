@@ -55,7 +55,7 @@
 <p class="title" style="font-size:48px;font-weight:700;margin-bottom:80px">Which Twitter topics are pushed by fake accounts?</p>
 <div style="display:flex;gap:120px">
 <div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="font-size:26px">Student</p><p style="font-size:30px">Louey Lahwel</p></div>
-<div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="font-size:26px">Supervisor</p><p style="font-size:30px">Senda Bouaziz</p></div>
+<div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="font-size:26px">Supervisor</p><p style="font-size:30px">Prof. Senda Bouaziz</p></div>
 <div style="display:flex;flex-direction:column;gap:12px"><p class="eyebrow" style="font-size:26px">Date</p><p style="font-size:30px">December 2026</p></div>
 </div>
 <aside>Introduce the project: CIB-Rank, short for Coordinated Inauthentic Behavior Rank. It ranks Twitter topics by how much of their engagement comes from fake or coordinated accounts.</aside>
@@ -65,15 +65,14 @@
 <section id="outline">
 <h2>Outline</h2>
 <div class="spacer"></div>
-<div class="grid g5">
+<div class="grid g4">
 <div class="card center"><svg class="ic big blue"><use href="#i-search"/></svg><p class="title">Analysis</p><p class="text">The problem</p></div>
 <div class="card center"><svg class="ic big blue"><use href="#i-wrench"/></svg><p class="title">Tools</p><p class="text">What we used</p></div>
 <div class="card center"><svg class="ic big blue"><use href="#i-cog"/></svg><p class="title">Design</p><p class="text">How it works</p></div>
-<div class="card center"><svg class="ic big blue"><use href="#i-play"/></svg><p class="title">Tutorial</p><p class="text">How to run it</p></div>
 <div class="card center"><svg class="ic big blue"><use href="#i-chart"/></svg><p class="title">Results</p><p class="text">What we found</p></div>
 </div>
 <div class="spacer"></div>
-<aside>Five parts: the problem, the tools, the design, how to run it, and the results on real data.</aside>
+<aside>Four parts: the problem, the tools, the design, and the results on real data.</aside>
 </section>
 
 <!-- 3 · Analysis -->
@@ -148,33 +147,30 @@
 <section id="tools">
 <p class="eyebrow">2 · Tools</p>
 <h2>Tools and technologies</h2>
-<div class="grid g4" style="margin-top:28px">
-<div class="card"><svg class="ic blue"><use href="#i-code"/></svg><p class="title">Python</p><p class="text">Main language</p></div>
-<div class="card"><svg class="ic orange"><use href="#i-activity"/></svg><p class="title">Apache Kafka</p><p class="text">Event stream</p></div>
-<div class="card"><svg class="ic blue"><use href="#i-database"/></svg><p class="title">Apache HBase</p><p class="text">Wide-column storage</p></div>
-<div class="card"><svg class="ic green"><use href="#i-server"/></svg><p class="title">Prometheus</p><p class="text">Collects the metrics</p></div>
-<div class="card"><svg class="ic orange"><use href="#i-chart"/></svg><p class="title">Grafana</p><p class="text">Live dashboard</p></div>
-<div class="card"><svg class="ic blue"><use href="#i-box"/></svg><p class="title">Docker Compose</p><p class="text">Whole stack in one command</p></div>
-<div class="card"><svg class="ic green"><use href="#i-check-circle"/></svg><p class="title">pytest</p><p class="text">33 automated tests</p></div>
-<div class="card"><svg class="ic orange"><use href="#i-cap"/></svg><p class="title">fox8-23</p><p class="text">Labelled bot dataset</p></div>
+<div class="spacer"></div>
+<div class="grid g5">
+<div class="card center"><svg class="ic big orange"><use href="#i-activity"/></svg><p class="title">Kafka</p><p class="text">Carries the stream of likes and replies</p></div>
+<div class="card center"><svg class="ic big blue"><use href="#i-database"/></svg><p class="title">HBase</p><p class="text">Stores accounts, tweets and counts</p></div>
+<div class="card center"><svg class="ic big green"><use href="#i-server"/></svg><p class="title">Prometheus</p><p class="text">Collects the live numbers</p></div>
+<div class="card center"><svg class="ic big orange"><use href="#i-chart"/></svg><p class="title">Grafana</p><p class="text">Shows the ranking as it changes</p></div>
+<div class="card center"><svg class="ic big blue"><use href="#i-cap"/></svg><p class="title">fox8-23</p><p class="text">Real bot dataset to test on</p></div>
 </div>
-<aside>The stack: Python for the code, Apache Kafka for the event stream, Apache HBase for storage, Prometheus and Grafana for the live dashboard, and Docker Compose to start everything with one command. pytest runs 33 automated tests, and fox8-23 is the labelled dataset used for the results.</aside>
+<div class="spacer"></div>
+<aside>Five tools. Apache Kafka carries the stream of engagement events, Apache HBase stores the accounts, tweets and counts, Prometheus collects the live numbers, Grafana shows the ranking as it changes, and fox8-23 is the real, labelled bot dataset we tested on.</aside>
 </section>
 
 <!-- 9 · Tools -->
 <section id="why-hbase">
 <h2>Why HBase for this data</h2>
-<table style="margin-top:40px">
-<tr><th style="width:26%">What we need</th><th style="width:37%">Relational database</th><th style="width:37%">HBase</th></tr>
-<tr><td>Fast streaming writes</td><td>Indexes slow inserts down</td><td><svg class="ic green" style="width:34px;height:34px;vertical-align:-6px;margin-right:12px"><use href="#i-check-circle"/></svg>Built for heavy writes</td></tr>
-<tr><td>Live counters</td><td>Updates lock the row</td><td><svg class="ic green" style="width:34px;height:34px;vertical-align:-6px;margin-right:12px"><use href="#i-check-circle"/></svg>Atomic server-side increments</td></tr>
-<tr><td>New signals later</td><td>Schema migration</td><td><svg class="ic green" style="width:34px;height:34px;vertical-align:-6px;margin-right:12px"><use href="#i-check-circle"/></svg>Just write a new column</td></tr>
-<tr><td>Growing data</td><td>Manual sharding</td><td><svg class="ic green" style="width:34px;height:34px;vertical-align:-6px;margin-right:12px"><use href="#i-check-circle"/></svg>Regions split across servers</td></tr>
-<tr><td>Joins</td><td>Its strength</td><td><svg class="ic orange" style="width:34px;height:34px;vertical-align:-6px;margin-right:12px"><use href="#i-warning"/></svg>Not needed: one key per query</td></tr>
-</table>
 <div class="spacer"></div>
-<div class="note"><svg class="ic blue"><use href="#i-bulb"/></svg><span>Each table’s <b>row key</b> is designed for the one query that reads it.</span></div>
-<aside>Why HBase. The data arrives as a continuous stream of writes, topic totals are counters that change all the time, new detection signals mean new columns, and the data keeps growing. HBase handles each of these well. What it gives up is joins, which we do not need, because each table's row key is designed for the one query that reads it.</aside>
+<div class="grid g3">
+<div class="card center"><svg class="ic big blue"><use href="#i-zap"/></svg><p class="title">Fast writes</p><p class="text">Likes and replies never stop arriving. HBase saves them as fast as they come.</p></div>
+<div class="card center"><svg class="ic big green"><use href="#i-chart"/></svg><p class="title">Live counters</p><p class="text">Each topic’s totals go up on the server itself, with nothing to lock.</p></div>
+<div class="card center"><svg class="ic big orange"><use href="#i-cloud"/></svg><p class="title">Room to grow</p><p class="text">When the data gets bigger, HBase spreads it over more machines.</p></div>
+</div>
+<div class="spacer"></div>
+<div class="note"><svg class="ic blue"><use href="#i-key"/></svg><span>Every table is organised for the <b>one question</b> it answers.</span></div>
+<aside>Why HBase fits this data, in three points. Engagement never stops arriving, and HBase is built to save a constant flow of writes. Topic totals are counters, and HBase increases them directly on the server without locking anything. And as the data grows, HBase spreads it across more machines. Each table's key is chosen for the one question it answers, so no joins are needed.</aside>
 </section>
 
 <!-- 10 · Design -->
@@ -244,50 +240,23 @@
 
 <!-- 13 · Design -->
 <section id="partners">
-<h2>How coordination partners are found</h2>
+<h2>How we spot a network</h2>
 <div class="spacer"></div>
 <div class="flow">
-<div class="step"><svg class="ic big blue"><use href="#i-activity"/></svg><p class="title">1. Track</p><p class="text">who engaged with each tweet</p></div>
+<div class="step"><svg class="ic big blue"><use href="#i-activity"/></svg><p class="title">1. Watch</p><p class="text">For each tweet, note who liked, replied or shared it</p></div>
 <svg class="arrow"><use href="#i-block-arrow"/></svg>
-<div class="step"><svg class="ic big blue"><use href="#i-users"/></svg><p class="title">2. Count pairs</p><p class="text">tweets two accounts share</p></div>
+<div class="step"><svg class="ic big blue"><use href="#i-users"/></svg><p class="title">2. Count meetings</p><p class="text">Two accounts on the same tweet have “met” once</p></div>
 <svg class="arrow"><use href="#i-block-arrow"/></svg>
-<div class="step"><svg class="ic big orange"><use href="#i-network"/></svg><p class="title">3. Find partners</p><p class="text">3 shared tweets or more</p></div>
+<div class="step"><svg class="ic big orange"><use href="#i-network"/></svg><p class="title">3. Flag the group</p><p class="text">Meeting 3 times with 3 or more accounts is no accident</p></div>
 </div>
 <div class="spacer"></div>
-<div class="note"><svg class="ic blue"><use href="#i-bulb"/></svg><span>Strangers meet once on a viral post. A network meets <b>again and again</b>.</span></div>
-<aside>How partners are found while the data streams in. For every tweet we keep the accounts that engaged with it. Each new engagement adds one to the count of every pair it forms. A pair that reaches three shared tweets becomes partners. Thousands of strangers can meet once on a viral post, but a network keeps meeting.</aside>
-</section>
-
-<!-- 14 · Tutorial -->
-<section id="tutorial">
-<p class="eyebrow">4 · Tutorial</p>
-<h2>How to run it in 3 steps</h2>
-<div class="grid g3" style="flex:1;margin-top:24px">
-<div class="card"><div style="display:flex;align-items:center;gap:20px"><svg class="ic blue"><use href="#i-wrench"/></svg><p class="title">1. Install</p></div><p class="cmd">git clone …/CIB-Rank</p><p class="cmd">python3 -m venv .venv</p><p class="cmd">pip install -e .</p></div>
-<div class="card"><div style="display:flex;align-items:center;gap:20px"><svg class="ic green"><use href="#i-play"/></svg><p class="title">2. Start</p></div><p class="cmd">scripts/demo.sh</p><p class="text">Starts Docker, loads the tweets, prints the ranking</p></div>
-<div class="card"><div style="display:flex;align-items:center;gap:20px"><svg class="ic orange"><use href="#i-chart"/></svg><p class="title">3. Watch</p></div><p class="cmd">localhost:3030</p><p class="text">Open the live dashboard in the browser</p></div>
-</div>
-<div class="note"><svg class="ic blue"><use href="#i-code"/></svg><span>Also from the terminal: <span class="mono" style="font-size:30px">python -m cib_rank.report</span></span></div>
-<aside>Running it takes three steps: clone the repository and install it in a virtual environment, run the demo script, which starts the Docker stack, loads the tweets and prints the ranking, then open the Grafana dashboard. The ranking can also be printed from the terminal at any time.</aside>
-</section>
-
-<!-- 15 · Tutorial -->
-<section id="outputs">
-<h2>What you get after a run</h2>
-<div class="spacer"></div>
-<div class="grid g4">
-<div class="card center"><svg class="ic big orange"><use href="#i-file"/></svg><p class="title">Ranking report</p><p class="text">Topics in the terminal</p></div>
-<div class="card center"><svg class="ic big blue"><use href="#i-chart"/></svg><p class="title">Live dashboard</p><p class="text">Grafana, refreshed every 10 s</p></div>
-<div class="card center"><svg class="ic big green"><use href="#i-server"/></svg><p class="title">Metrics</p><p class="text">Prometheus, per topic</p></div>
-<div class="card center"><svg class="ic big blue"><use href="#i-database"/></svg><p class="title">Stored data</p><p class="text">Four HBase tables</p></div>
-</div>
-<div class="spacer"></div>
-<aside>After a run there are four outputs: the ranking printed in the terminal, the live Grafana dashboard, the per-topic metrics in Prometheus, and the data itself in the four HBase tables.</aside>
+<div class="note"><svg class="ic blue"><use href="#i-bulb"/></svg><span>A viral post makes strangers meet <b>once</b>. Fake accounts meet <b>again and again</b>.</span></div>
+<aside>How we spot a network. For every tweet we note which accounts liked, replied to or shared it. Whenever two accounts engage with the same tweet, they have met once. Two accounts that meet three times become partners, and an account with three or more partners is flagged as part of a group. A viral post brings thousands of strangers together once, so very busy posts are ignored; what gives a fake network away is that the same accounts meet again and again.</aside>
 </section>
 
 <!-- 16 · Results -->
 <section id="dataset">
-<p class="eyebrow">5 · Results</p>
+<p class="eyebrow">4 · Results</p>
 <h2>Tested on a real botnet: fox8-23</h2>
 <div class="spacer"></div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:48px">
@@ -315,15 +284,6 @@
 <aside>The main result. Profile signals alone catch 1.6 percent of the bots, 18 of 1,140, because these AI-written bots look human. Coordination alone catches 98.2 percent, and both together find 1,120 of the 1,140 bots at 95.1 percent precision. 58 humans, about 5 percent, are flagged by mistake: mostly tight groups replying to the same conversations.</aside>
 </section>
 
-<!-- 18 · Results -->
-<section id="dashboard">
-<h2>The live dashboard</h2>
-<div class="spacer"></div>
-<img class="frame" src="img/dashboard.png" alt="Grafana dashboard: suspicious engagement ratio by topic, engagements per topic, ratio over time and average sentiment" style="width:1664px;height:646px;object-fit:contain">
-<div class="spacer"></div>
-<aside>The Grafana dashboard on a 45 thousand event sample of the dataset. Top left is the ranking, top right the volume of each topic, bottom left the ratio over time for the top ten topics, and bottom right the average sentiment.</aside>
-</section>
-
 <!-- 19 · Results -->
 <section id="niches">
 <h2>The most targeted niches</h2>
@@ -346,13 +306,13 @@
 <h2>Conclusion</h2>
 <div class="spacer"></div>
 <div class="grid g3">
-<div class="card center"><svg class="ic big blue"><use href="#i-badge"/></svg><p class="title">CIB-Rank works</p><p class="text">98% of the bots found</p></div>
-<div class="card center"><svg class="ic big green"><use href="#i-network"/></svg><p class="title">Look at groups</p><p class="text">Profiles alone find 1.6%</p></div>
-<div class="card center"><svg class="ic big orange"><use href="#i-bulb"/></svg><p class="title">Crypto is the target</p><p class="text">All top niches are crypto</p></div>
+<div class="card center"><svg class="ic big orange"><use href="#i-clock"/></svg><p class="title">That was 2023</p><p class="text">One ChatGPT network ran 1,140 accounts that looked human</p></div>
+<div class="card center"><svg class="ic big blue"><use href="#i-zap"/></svg><p class="title">AI is far stronger now</p><p class="text">Fake crowds are cheaper to run and harder to spot</p></div>
+<div class="card center"><svg class="ic big green"><use href="#i-search"/></svg><p class="title">Stay critical</p><p class="text">A trending topic is not always a real one</p></div>
 </div>
 <div class="spacer"></div>
-<div class="note"><svg class="ic blue"><use href="#i-send"/></svg><span><b>Next:</b> test with humans from the same conversations, and run HBase on a real cluster</span></div>
-<aside>To conclude: CIB-Rank finds 98 percent of the bots in a real AI-powered botnet; looking at accounts as a group is what makes that possible, since profiles alone find 1.6 percent; and the niches it ranks highest are all crypto. Next steps would be testing with human accounts from the same conversations as the bots, and running HBase on a real cluster.</aside>
+<div class="note"><svg class="ic blue"><use href="#i-bulb"/></svg><span>Before you trust or share a trend, ask <b>who is really behind it</b>.</span></div>
+<aside>To conclude. Our results come from a network caught in 2023: one operator used ChatGPT to run 1,140 accounts that looked human, and profile checks alone missed almost all of them. AI tools are far stronger today, so fake crowds are cheaper to run and even harder to spot. Looking at how accounts act together still works, but the bigger lesson is for all of us: a trending topic is not always a real one. Before you trust or share a trend, ask who is really behind it.</aside>
 </section>
 
 <!-- 21 · Thank you -->
