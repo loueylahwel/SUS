@@ -140,7 +140,7 @@ python -m sus.ingest data/sample_engagements.csv
 python -m sus.report --min-engagements 20  # after events are processed
 ```
 
-The consumer serves Prometheus metrics on port 8000: `sus_topic_suspicious_ratio`, `sus_topic_engagements_total` and `sus_topic_avg_sentiment`, each labelled by `topic`. Prometheus scrapes them and the provisioned Grafana dashboard shows them.
+The consumer serves Prometheus metrics on port 8000: `sus_topic_suspicious_ratio`, `sus_topic_engagements_total` and `sus_topic_avg_sentiment`, each labelled by `topic`. Prometheus scrapes them, and the provisioned Grafana dashboard shows the suspicious ratio and the engagements per topic.
 
 ### Ports
 
