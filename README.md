@@ -84,9 +84,24 @@ python -m sus.report --countries          # countries by fake-engagement share
 python -m sus.report --country US         # the most pushed topics in one country
 ```
 
+**Agendas.** Hashtags are grouped into agendas a normal reader understands (`sus/agenda.py`): Crypto & finance, News & media, Politics, Health, Tech & AI, Sports, Entertainment, Marketing & giveaways, Lifestyle & mood, and Other. They describe subject areas, not political sides.
+
 The Grafana dashboard **SUS: Fake Engagement by Country** (http://localhost:3030/d/sus-countries) shows a world map coloured by fake-engagement share, and a country picker for each country's topics.
 
 On the fox8-23 sample, the United States stands out: 9.4% of its engagement is suspicious, with #crypto the most pushed topic. The fox8 bots list US states as their location, so they pose as Americans. About a third of the engagement has no usable location.
+
+### Public results dashboard
+
+`site/` is a stand-alone web page for non-technical readers: a world map of **all 249 countries** coloured by fake-engagement share, a search box for any country, that country's most fake-pushed agendas and hashtags, and a table of every country. Countries the data does not cover show as "no data", and countries with under 50 engagements are marked "low data".
+
+It needs no Docker: open `site/index.html` in a browser (an internet connection loads the map), or serve it with `python3 -m http.server 8765 --directory site`. Rebuild its data from our results with:
+
+```bash
+python -m sus.export data/fox8_events.csv     # from the dataset, in memory
+python -m sus.export --from-hbase             # or from what the live pipeline stored
+```
+
+On the full fox8-23 dataset, 56 of 249 countries have data. The United States shows 60% fake engagement, with Crypto & finance (88% fake) as its most fake-pushed agenda.
 
 ## HBase tables
 
@@ -261,8 +276,8 @@ Environment variables (defaults in `sus/config.py`):
 | `SUS_HBASE_PORT` | `9090` |
 | `SUS_METRICS_PORT` | `8000` |
 | `SUS_MIN_TOPIC_ENGAGEMENTS` | `20` (topics below this are not exported as metrics) |
-| `SUS_MIN_COUNTRY_ENGAGEMENTS` | `20` (countries below this are not exported) |
-| `SUS_MIN_COUNTRY_TOPIC_ENGAGEMENTS` | `10` (a topic inside one country needs this many) |
+| `SUS_MIN_COUNTRY_ENGAGEMENTS` | `1` (every country with any data is exported) |
+| `SUS_MIN_COUNTRY_TOPIC_ENGAGEMENTS` | `5` (a topic inside one country needs this many) |
 | `SUS_SETTLE_TIMEOUT` | `1800` seconds (`admin settle`) |
 | `SUS_GRAFANA_PORT` | `3030` |
 

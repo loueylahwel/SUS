@@ -1,0 +1,121 @@
+"""Export our results for the public dashboard in site/.
+
+Runs the detection over a CSV of engagement events (in memory, no Docker
+needed), or reads what the live pipeline stored in HBase, and writes
+site/data/results.js: every country in the world, each with its
+fake-engagement share, its most fake-pushed agendas and its top hashtags.
+
+Usage:
+    python -m sus.export data/fox8_events.csv
+    python -m sus.export --from-hbase
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+from datetime import datetime, timezone
+
+from .agenda import agenda_of, by_agenda
+from .geo import UNKNOWN
+
+OUT = pathlib.Path(__file__).resolve().parent.parent / "site" / "data" / "results.js"
+LOW_DATA = 50  # below this many engagements a country's numbers are shaky
+
+
+def _ratio(suspicious: int, total: int) -> float:
+    return round(suspicious / total, 4) if total else 0.0
+
+
+def _agendas(topics: dict[str, dict]) -> list[dict]:
+    rows = [{"agenda": name, "total": a["total"], "suspicious": a["suspicious"],
+             "ratio": _ratio(a["suspicious"], a["total"]), "hashtags": a["topics"]}
+            for name, a in by_agenda(topics).items()]
+    # Most fake-pushed first: by number of suspicious engagements.
+    rows.sort(key=lambda r: (r["suspicious"], r["total"]), reverse=True)
+    return rows
+
+
+def _hashtags(topics: dict[str, dict], limit: int = 12) -> list[dict]:
+    rows = [{"tag": t, "agenda": agenda_of(t), "total": v["total"], "suspicious": v["suspicious"],
+             "ratio": _ratio(v["suspicious"], v["total"])}
+            for t, v in topics.items() if v["suspicious"]]
+    rows.sort(key=lambda r: (r["suspicious"], r["total"]), reverse=True)
+    return rows[:limit]
+
+
+def build(country_totals: dict[str, dict[str, dict]], world_topics: dict[str, dict],
+          dataset: str) -> dict:
+    import pycountry
+
+    world_total = sum(t["total"] for t in world_topics.values())
+    world_susp = sum(t["suspicious"] for t in world_topics.values())
+    countries = []
+    for c in sorted(pycountry.countries, key=lambda c: getattr(c, "common_name", c.name)):
+        topics = country_totals.get(c.alpha_2, {})
+        total = sum(t["total"] for t in topics.values())
+        susp = sum(t["suspicious"] for t in topics.values())
+        entry = {"code": c.alpha_2, "numeric": c.numeric,
+                 "name": getattr(c, "common_name", None) or c.name,
+                 "total": total, "suspicious": susp, "ratio": _ratio(susp, total),
+                 "low_data": 0 < total < LOW_DATA}
+        if total:
+            entry["agendas"] = _agendas(topics)
+            entry["hashtags"] = _hashtags(topics)
+        countries.append(entry)
+    unknown = country_totals.get(UNKNOWN, {})
+    return {
+        "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "dataset": dataset,
+        "world": {"total": world_total, "suspicious": world_susp,
+                  "ratio": _ratio(world_susp, world_total),
+                  "unknown_location": sum(t["total"] for t in unknown.values()),
+                  "agendas": _agendas(world_topics), "hashtags": _hashtags(world_topics)},
+        "countries": countries,
+    }
+
+
+def _from_csv(path: str):
+    from .coordination import CoEngagementTracker
+    from .ingest import iter_csv
+    from .pipeline import DuplicateTracker, process_event
+    from .store import MemoryStore
+
+    store, dups, co = MemoryStore(), DuplicateTracker(), CoEngagementTracker()
+    for event in iter_csv(path):
+        process_event(event, store, dups, co)
+    return store.country_totals(), store.topic_totals()
+
+
+def _from_hbase():
+    from .config import HBASE_HOST, HBASE_PORT
+    from .store import HBaseStore
+
+    store = HBaseStore(HBASE_HOST, HBASE_PORT)
+    return store.country_totals(), store.topic_totals()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    src = parser.add_mutually_exclusive_group(required=True)
+    src.add_argument("csv_path", nargs="?", help="engagement CSV to analyse")
+    src.add_argument("--from-hbase", action="store_true", help="read the live pipeline's results")
+    parser.add_argument("--dataset", default="fox8-23 (Yang & Menczer, 2023)",
+                        help="name shown on the dashboard")
+    parser.add_argument("--out", default=str(OUT))
+    args = parser.parse_args()
+
+    country_totals, world_topics = _from_hbase() if args.from_hbase else _from_csv(args.csv_path)
+    results = build(country_totals, world_topics, args.dataset)
+    out = pathlib.Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # A .js file, not .json, so the page also works when opened straight from disk.
+    out.write_text("window.SUS_RESULTS = " + json.dumps(results, ensure_ascii=False) + ";\n",
+                   encoding="utf-8")
+    with_data = sum(1 for c in results["countries"] if c["total"])
+    print(f"Wrote {out} ({len(results['countries'])} countries, {with_data} with data)")
+
+
+if __name__ == "__main__":
+    main()
