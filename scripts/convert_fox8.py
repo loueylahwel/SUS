@@ -29,7 +29,7 @@ import gzip
 import json
 from datetime import datetime
 
-from sus.ingest import EVENT_FIELDS
+from sus.ingest import EVENT_FIELDS, OPTIONAL_FIELDS
 
 EXTRA_FIELDS = ["is_bot_truth", "source_dataset"]
 _TWITTER_TIME = "%a %b %d %H:%M:%S %z %Y"
@@ -92,6 +92,8 @@ def tweet_to_event(tweet: dict, label: str, source_dataset: str) -> dict:
         "actor_statuses": user.get("statuses_count", 0),
         "actor_default_avatar": int(bool(user.get("default_profile_image"))),
         "reply_latency_seconds": latency,
+        "actor_location": (user.get("location") or "").strip(),
+        "place_country": ((tweet.get("place") or {}).get("country_code") or ""),
         "is_bot_truth": 1 if label == "bot" else 0,
         "source_dataset": source_dataset,
     }
@@ -101,7 +103,7 @@ def convert(src: str, out: str, max_per_user: int | None = None) -> dict:
     counts = {"accounts": 0, "events": 0, "bots": 0, "humans": 0}
     with gzip.open(src, "rt", encoding="utf-8") as handle, \
             open(out, "w", newline="", encoding="utf-8") as dest:
-        writer = csv.DictWriter(dest, fieldnames=EVENT_FIELDS + EXTRA_FIELDS)
+        writer = csv.DictWriter(dest, fieldnames=EVENT_FIELDS + OPTIONAL_FIELDS + EXTRA_FIELDS)
         writer.writeheader()
         for line in handle:
             record = json.loads(line)

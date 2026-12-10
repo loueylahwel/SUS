@@ -17,7 +17,8 @@ from .config import (HBASE_HOST, HBASE_PORT, KAFKA_BOOTSTRAP, KAFKA_GROUP,
 from .coordination import CoEngagementTracker
 from .pipeline import DuplicateTracker, observe_event, process_event
 from .serde import JsonDeserializer
-from .ranking import rank_topics
+from .geo import country_name
+from .ranking import rank_countries, rank_topics
 from .store import HBaseStore
 
 SUSPICIOUS_RATIO = Gauge(
@@ -27,11 +28,26 @@ TOPIC_TOTAL = Gauge(
 AVG_SENTIMENT = Gauge(
     "sus_topic_avg_sentiment", "Average sentiment of engaged tweets, -1 to 1", ["topic"])
 
+# Per country: where the engaging accounts say they are (see sus/geo.py).
+COUNTRY_RATIO = Gauge(
+    "sus_country_suspicious_ratio", "Share of a country's engagement from suspicious accounts",
+    ["country", "country_name"])
+COUNTRY_TOTAL = Gauge(
+    "sus_country_engagements_total", "Engagements seen per country", ["country", "country_name"])
+COUNTRY_TOPIC_RATIO = Gauge(
+    "sus_country_topic_suspicious_ratio", "Suspicious share of a topic within one country",
+    ["country", "topic"])
+COUNTRY_TOPIC_SUSPICIOUS = Gauge(
+    "sus_country_topic_suspicious_engagements", "Suspicious engagements on a topic within one country",
+    ["country", "topic"])
+
 # A full HBase scan is expensive, so the gauges are refreshed every
 # REFRESH_EVERY events, and also whenever the topic goes quiet.
 REFRESH_EVERY = 50
 POLL_TIMEOUT_MS = 1000
 MIN_TOPIC_ENGAGEMENTS = int(os.getenv("SUS_MIN_TOPIC_ENGAGEMENTS", "20"))
+MIN_COUNTRY_ENGAGEMENTS = int(os.getenv("SUS_MIN_COUNTRY_ENGAGEMENTS", "20"))
+MIN_COUNTRY_TOPIC_ENGAGEMENTS = int(os.getenv("SUS_MIN_COUNTRY_TOPIC_ENGAGEMENTS", "10"))
 
 
 def refresh_metrics(store) -> None:
@@ -40,6 +56,15 @@ def refresh_metrics(store) -> None:
         SUSPICIOUS_RATIO.labels(topic=row["topic"]).set(row["suspicious_ratio"])
         TOPIC_TOTAL.labels(topic=row["topic"]).set(row["total"])
         AVG_SENTIMENT.labels(topic=row["topic"]).set(row["avg_sentiment"])
+
+    by_country = store.country_totals()
+    for row in rank_countries(by_country, min_engagements=MIN_COUNTRY_ENGAGEMENTS):
+        code, name = row["country"], country_name(row["country"])
+        COUNTRY_RATIO.labels(country=code, country_name=name).set(row["suspicious_ratio"])
+        COUNTRY_TOTAL.labels(country=code, country_name=name).set(row["total"])
+        for trow in rank_topics(by_country[code], min_engagements=MIN_COUNTRY_TOPIC_ENGAGEMENTS):
+            COUNTRY_TOPIC_RATIO.labels(country=code, topic=trow["topic"]).set(trow["suspicious_ratio"])
+            COUNTRY_TOPIC_SUSPICIOUS.labels(country=code, topic=trow["topic"]).set(trow["suspicious"])
 
 
 def rebuild_state(duplicates: DuplicateTracker, coengagement: CoEngagementTracker) -> int:

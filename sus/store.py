@@ -17,6 +17,7 @@ from collections import defaultdict
 from datetime import datetime
 
 from . import keys
+from .geo import UNKNOWN
 from .scoring import Account
 
 TABLES = {
@@ -24,6 +25,7 @@ TABLES = {
     "tweets": ["t", "n"],
     "engagements": ["e"],
     "topic_stats": ["s"],
+    "country_stats": ["s"],
 }
 
 # Sentiment is stored as an integer counter in thousandths (HBase counters are ints).
@@ -42,6 +44,7 @@ class MemoryStore:
         self.tweets: dict[str, dict] = {}
         self.engagements: dict[bytes, dict] = {}
         self.topic_stats: dict[bytes, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+        self.country_stats: dict[bytes, dict[str, int]] = defaultdict(lambda: defaultdict(int))
 
     def upsert_account(self, account: Account, score: float, coordination: float = 0.0) -> None:
         self.accounts[account.user_id] = {"username": account.username, "bot_score": score,
@@ -63,12 +66,13 @@ class MemoryStore:
         return True
 
     def count_engagement(self, topic: str, ts: datetime, suspicious: bool,
-                         sentiment: float = 0.0) -> None:
-        row = self.topic_stats[keys.topic_stats_key(topic, ts)]
-        row["total"] += 1
-        if suspicious:
-            row["suspicious"] += 1
-        row["sentiment_milli"] += round(sentiment * _SENTIMENT_SCALE)
+                         sentiment: float = 0.0, country: str = UNKNOWN) -> None:
+        for row in (self.topic_stats[keys.topic_stats_key(topic, ts)],
+                    self.country_stats[keys.country_stats_key(country, topic, ts)]):
+            row["total"] += 1
+            if suspicious:
+                row["suspicious"] += 1
+            row["sentiment_milli"] += round(sentiment * _SENTIMENT_SCALE)
 
     def topic_totals(self) -> dict[str, dict]:
         totals: dict[str, dict] = defaultdict(_empty_totals)
@@ -78,6 +82,17 @@ class MemoryStore:
             totals[topic]["suspicious"] += counts["suspicious"]
             totals[topic]["sentiment_sum"] += counts["sentiment_milli"] / _SENTIMENT_SCALE
         return dict(totals)
+
+    def country_totals(self, country: str | None = None) -> dict[str, dict[str, dict]]:
+        out: dict[str, dict[str, dict]] = defaultdict(lambda: defaultdict(_empty_totals))
+        for key, counts in self.country_stats.items():
+            c, topic, _ = key.decode().split("|")
+            if country and c != country:
+                continue
+            out[c][topic]["total"] += counts["total"]
+            out[c][topic]["suspicious"] += counts["suspicious"]
+            out[c][topic]["sentiment_sum"] += counts["sentiment_milli"] / _SENTIMENT_SCALE
+        return {c: dict(t) for c, t in out.items()}
 
 
 def _counter_value(raw: bytes | None) -> int:
@@ -139,15 +154,16 @@ class HBaseStore:
         return True
 
     def count_engagement(self, topic: str, ts: datetime, suspicious: bool,
-                         sentiment: float = 0.0) -> None:
-        table = self._table("topic_stats")
-        row = keys.topic_stats_key(topic, ts)
-        table.counter_inc(row, b"s:total")
-        if suspicious:
-            table.counter_inc(row, b"s:suspicious")
+                         sentiment: float = 0.0, country: str = UNKNOWN) -> None:
         milli = round(sentiment * _SENTIMENT_SCALE)
-        if milli:
-            table.counter_inc(row, b"s:sentiment_milli", milli)
+        for table_name, row in (("topic_stats", keys.topic_stats_key(topic, ts)),
+                                ("country_stats", keys.country_stats_key(country, topic, ts))):
+            table = self._table(table_name)
+            table.counter_inc(row, b"s:total")
+            if suspicious:
+                table.counter_inc(row, b"s:suspicious")
+            if milli:
+                table.counter_inc(row, b"s:sentiment_milli", milli)
 
     def topic_totals(self) -> dict[str, dict]:
         totals: dict[str, dict] = defaultdict(_empty_totals)
@@ -158,3 +174,15 @@ class HBaseStore:
             totals[topic]["sentiment_sum"] += (
                 _counter_value(data.get(b"s:sentiment_milli")) / _SENTIMENT_SCALE)
         return dict(totals)
+
+    def country_totals(self, country: str | None = None) -> dict[str, dict[str, dict]]:
+        """Per country, per topic totals. With `country`, one prefix scan of that country."""
+        out: dict[str, dict[str, dict]] = defaultdict(lambda: defaultdict(_empty_totals))
+        prefix = f"{country}|".encode() if country else None
+        for key, data in self._table("country_stats").scan(row_prefix=prefix):
+            c, topic, _ = key.decode().split("|")
+            out[c][topic]["total"] += _counter_value(data.get(b"s:total"))
+            out[c][topic]["suspicious"] += _counter_value(data.get(b"s:suspicious"))
+            out[c][topic]["sentiment_sum"] += (
+                _counter_value(data.get(b"s:sentiment_milli")) / _SENTIMENT_SCALE)
+        return {c: dict(t) for c, t in out.items()}

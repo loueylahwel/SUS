@@ -20,6 +20,12 @@ EVENT_FIELDS = [
 ]
 
 
+# Optional columns: where the engaging account is. Free-text profile location,
+# and the tweet's place country code when Twitter tagged one. Without them the
+# country is "unknown" (ZZ).
+OPTIONAL_FIELDS = ["actor_location", "place_country"]
+
+
 def iter_csv(path: str) -> Iterator[dict]:
     """Yield one dict per CSV row. Extra columns (e.g. `is_bot_truth`) are kept."""
     with open(path, newline="", encoding="utf-8") as handle:

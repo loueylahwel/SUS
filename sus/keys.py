@@ -31,3 +31,8 @@ def engagement_key(topic: str, ts: datetime, event_id: str) -> bytes:
 def topic_stats_key(topic: str, ts: datetime) -> bytes:
     """`topic|yyyymmddhh`: one row per topic per hour."""
     return f"{topic}|{hour_bucket(ts)}".encode()
+
+
+def country_stats_key(country: str, topic: str, ts: datetime) -> bytes:
+    """`country|topic|yyyymmddhh`: one country's rows are one prefix scan (`US|`)."""
+    return f"{country}|{topic}|{hour_bucket(ts)}".encode()

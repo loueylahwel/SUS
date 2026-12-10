@@ -67,6 +67,27 @@ An engagement is **suspicious** when its account has a bot score of at least `0.
 
 These are heuristics. A high score is evidence, not proof, that an account is fake or coordinated.
 
+### Per country, worldwide
+
+Every engagement is also counted under the **country of the engaging account** (`sus/geo.py`):
+
+1. the tweet's place tag (`place_country`), when Twitter attached one: reliable but rare;
+2. otherwise the free-text profile location (`actor_location`), matched against every country name, common spellings ("Brasil", "UK"), big cities and US states ("Texas", "Austin, TX" → US);
+3. otherwise **Unknown** (`ZZ`), which the country views leave out.
+
+A profile location is self-declared, so the country is **where the account says it is**. Fake networks usually pose as locals of the country they target, so that is also the country they are trying to influence.
+
+Each country gets its own fake-engagement share and its own ranking of pushed topics:
+
+```bash
+python -m sus.report --countries          # countries by fake-engagement share
+python -m sus.report --country US         # the most pushed topics in one country
+```
+
+The Grafana dashboard **SUS: Fake Engagement by Country** (http://localhost:3030/d/sus-countries) shows a world map coloured by fake-engagement share, and a country picker for each country's topics.
+
+On the fox8-23 sample, the United States stands out: 9.4% of its engagement is suspicious, with #crypto the most pushed topic. The fox8 bots list US states as their location, so they pose as Americans. About a third of the engagement has no usable location.
+
 ## HBase tables
 
 Row keys are designed around the queries.
@@ -77,6 +98,7 @@ Row keys are designed around the queries.
 | `tweets` | `tweet_id` | `t` (text), `n` (niches, sentiment) | tweet text, extracted topics, sentiment |
 | `engagements` | `topic\|reversed_ts\|event_id` | `e` | recent events per topic in one scan |
 | `topic_stats` | `topic\|yyyymmddhh` | `s` | hourly counters (`total`, `suspicious`, `sentiment_milli`) using HBase atomic increments |
+| `country_stats` | `country\|topic\|yyyymmddhh` | `s` | the same counters per country: one country is one prefix scan (`US\|`) |
 
 Counters are only incremented when an engagement row is new, so replaying Kafka messages does not double-count.
 
@@ -97,6 +119,7 @@ Then open:
 | Service | URL |
 |---|---|
 | Grafana dashboard | http://localhost:3030/d/sus (opens read-only without a login; `admin` / `admin` to edit, local only) |
+| Grafana, per country | http://localhost:3030/d/sus-countries (world map and country picker) |
 | Prometheus | http://localhost:9091 |
 | HBase master UI | http://localhost:16010 |
 
@@ -140,7 +163,7 @@ python -m sus.ingest data/sample_engagements.csv
 python -m sus.report --min-engagements 20  # after events are processed
 ```
 
-The consumer serves Prometheus metrics on port 8000: `sus_topic_suspicious_ratio`, `sus_topic_engagements_total` and `sus_topic_avg_sentiment`, each labelled by `topic`. Prometheus scrapes them, and the provisioned Grafana dashboard shows the suspicious ratio and the engagements per topic.
+The consumer serves Prometheus metrics on port 8000: `sus_topic_suspicious_ratio`, `sus_topic_engagements_total` and `sus_topic_avg_sentiment`, each labelled by `topic`; and per country `sus_country_suspicious_ratio`, `sus_country_engagements_total` (labelled `country`, `country_name`), `sus_country_topic_suspicious_ratio` and `sus_country_topic_suspicious_engagements` (labelled `country`, `topic`). Prometheus scrapes them, and the provisioned Grafana dashboard shows the suspicious ratio and the engagements per topic.
 
 ### Ports
 
@@ -238,6 +261,8 @@ Environment variables (defaults in `sus/config.py`):
 | `SUS_HBASE_PORT` | `9090` |
 | `SUS_METRICS_PORT` | `8000` |
 | `SUS_MIN_TOPIC_ENGAGEMENTS` | `20` (topics below this are not exported as metrics) |
+| `SUS_MIN_COUNTRY_ENGAGEMENTS` | `20` (countries below this are not exported) |
+| `SUS_MIN_COUNTRY_TOPIC_ENGAGEMENTS` | `10` (a topic inside one country needs this many) |
 | `SUS_SETTLE_TIMEOUT` | `1800` seconds (`admin settle`) |
 | `SUS_GRAFANA_PORT` | `3030` |
 
@@ -245,6 +270,8 @@ Environment variables (defaults in `sus/config.py`):
 
 One row per engagement. Columns are listed in `sus/ingest.py` (`EVENT_FIELDS`):
 `event_id, timestamp, event_type, tweet_id, tweet_text, author_id, actor_id, actor_username, actor_created_at, actor_followers, actor_following, actor_statuses, actor_default_avatar, reply_latency_seconds`.
+
+Two optional columns give the account's country: `actor_location` (free-text profile location) and `place_country` (ISO code of the tweet's place tag). Without them every engagement counts as Unknown.
 
 `is_bot_truth` (0/1) is optional. It is used only by `sus.evaluate`, never by the pipeline.
 
@@ -255,6 +282,7 @@ One row per engagement. Columns are listed in `sus/ingest.py` (`EVENT_FIELDS`):
 - **Profile heuristics miss modern bots.** On fox8-23 they catch 1.6% of bots alone. The coordination score carries the detection (see above).
 - **Coordination flags real communities too.** About 5% of fox8-23 humans are flagged, mostly tight groups in the same conversations.
 - **Detection state is rebuilt by replay.** It survives restarts only while Kafka keeps the events (its retention period). Rebuild time grows with the topic.
+- **Countries are self-declared.** The country comes from the profile location unless the tweet has a place tag, and a fake account can claim any country. A third of fox8 engagement has no usable location, and most of the rest is in the US, so many countries have little data.
 - **Single-node demo stack.** `harisekhon/hbase` runs HBase in one container. Fine for a demo, not for production.
 - **Replay safety assumes one writer per event.** Two consumers writing the same event at the same instant could still double-count.
 

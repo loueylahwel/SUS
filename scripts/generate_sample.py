@@ -15,7 +15,7 @@ import csv
 import random
 from datetime import datetime, timedelta, timezone
 
-from sus.ingest import EVENT_FIELDS
+from sus.ingest import EVENT_FIELDS, OPTIONAL_FIELDS
 
 HUMAN_TOPICS = ["cooking", "gardening", "fitness", "photography"]
 BOT_TOPICS = ["crypto", "nft"]
@@ -38,8 +38,17 @@ def _iso(dt: datetime) -> str:
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+# Invented profile locations: humans all over the world, bots claiming a few
+# countries (a fake network usually poses as locals of the country it targets).
+HUMAN_LOCATIONS = ["Austin, TX", "London", "Paris, France", "Sfax, Tunisia", "São Paulo, Brasil",
+                   "Lagos, Nigeria", "Mumbai, India", "Toronto, Canada", "Berlin | Germany",
+                   "Tokyo", "Madrid, España", "Cairo, Egypt", "Sydney, Australia", "Worldwide", ""]
+BOT_LOCATIONS = ["Texas", "Florida, USA", "Lagos, Nigeria", "Mumbai, India"]
+
+
 def generate(seed: int = 7, humans: int = 60, bots: int = 40, events_per_actor: int = 25) -> list[dict]:
     rng = random.Random(seed)
+    places = random.Random(seed + 1)  # separate, so the other fields stay as before
     rows: list[dict] = []
     tweets = {topic: [f"orig_{topic}_{i}" for i in range(15)]
               for topic in HUMAN_TOPICS + BOT_TOPICS}
@@ -53,6 +62,7 @@ def generate(seed: int = 7, humans: int = 60, bots: int = 40, events_per_actor: 
             "created": NOW - timedelta(days=age_days),
             "followers": rng.randint(100, 5000), "following": rng.randint(100, 1000),
             "statuses": rng.randint(500, 20000), "default_avatar": int(rng.random() < 0.1),
+            "location": places.choice(HUMAN_LOCATIONS),
         })
     for i in range(bots):
         age_days = rng.randint(3, 40)
@@ -61,6 +71,7 @@ def generate(seed: int = 7, humans: int = 60, bots: int = 40, events_per_actor: 
             "created": NOW - timedelta(days=age_days),
             "followers": rng.randint(0, 30), "following": rng.randint(500, 2000),
             "statuses": rng.randint(2000, 8000), "default_avatar": int(rng.random() < 0.8),
+            "location": places.choice(BOT_LOCATIONS),
         })
 
     for actor in actors:
@@ -93,6 +104,8 @@ def generate(seed: int = 7, humans: int = 60, bots: int = 40, events_per_actor: 
                 "actor_statuses": actor["statuses"],
                 "actor_default_avatar": actor["default_avatar"],
                 "reply_latency_seconds": latency if event_type == "reply" else "",
+                "actor_location": actor["location"],
+                "place_country": "",
                 "is_bot_truth": actor["is_bot"],
             })
     rng.shuffle(rows)
@@ -107,7 +120,7 @@ def main() -> None:
 
     rows = generate(seed=args.seed)
     with open(args.out, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=EVENT_FIELDS + ["is_bot_truth"])
+        writer = csv.DictWriter(handle, fieldnames=EVENT_FIELDS + OPTIONAL_FIELDS + ["is_bot_truth"])
         writer.writeheader()
         writer.writerows(rows)
     print(f"Wrote {len(rows)} synthetic events to {args.out}")

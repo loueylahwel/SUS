@@ -15,6 +15,7 @@ from datetime import datetime
 from .coordination import (CO_ENGAGEMENT_TYPES, COORDINATION_THRESHOLD, CoEngagementTracker,
                            coordination_score)
 from .scoring import SUSPICIOUS_THRESHOLD, Account, bot_score
+from .geo import infer_country
 from .sentiment import sentiment_score
 from .topics import extract_topics
 
@@ -87,6 +88,7 @@ def process_event(event: dict, store, duplicates: DuplicateTracker,
 
     text = event.get("tweet_text", "")
     topics = extract_topics(text)
+    country = infer_country(event.get("actor_location"), event.get("place_country"))
     sentiment = sentiment_score(text)
     store.upsert_account(account, score, coordination)
     store.upsert_tweet(str(event["tweet_id"]), text,
@@ -96,9 +98,10 @@ def process_event(event: dict, store, duplicates: DuplicateTracker,
         # Only new engagement rows move the counters, so replays are not double-counted.
         if store.add_engagement(topic, ts, str(event["event_id"]), event["event_type"],
                                 account.user_id, score):
-            store.count_engagement(topic, ts, suspicious, sentiment)
+            store.count_engagement(topic, ts, suspicious, sentiment, country)
             counted += 1
 
     return {"actor_id": account.user_id, "bot_score": score, "coordination": coordination,
+            "country": country,
             "suspicious": suspicious,
             "topics": topics, "sentiment": sentiment, "counted": counted}
