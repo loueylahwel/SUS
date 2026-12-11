@@ -7,6 +7,8 @@ fake-engagement share, its most fake-pushed agendas and its top hashtags.
 
 Usage:
     python -m sus.export data/fox8_events.csv
+    python -m sus.export data/fox8_events.csv data/cresci_events.csv \
+        --dataset "fox8-23 (Yang & Menczer, 2023) + cresci-2017 (Cresci et al., 2017)"
     python -m sus.export --from-hbase
 """
 
@@ -77,15 +79,16 @@ def build(country_totals: dict[str, dict[str, dict]], world_topics: dict[str, di
     }
 
 
-def _from_csv(path: str):
+def _from_csv(*paths: str):
     from .coordination import CoEngagementTracker
     from .ingest import iter_csv
     from .pipeline import DuplicateTracker, process_event
     from .store import MemoryStore
 
     store, dups, co = MemoryStore(), DuplicateTracker(), CoEngagementTracker()
-    for event in iter_csv(path):
-        process_event(event, store, dups, co)
+    for path in paths:  # several datasets add up in one store
+        for event in iter_csv(path):
+            process_event(event, store, dups, co)
     return store.country_totals(), store.topic_totals()
 
 
@@ -100,14 +103,17 @@ def _from_hbase():
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     src = parser.add_mutually_exclusive_group(required=True)
-    src.add_argument("csv_path", nargs="?", help="engagement CSV to analyse")
+    src.add_argument("csv_paths", nargs="*", default=[], metavar="csv_path",
+                     help="engagement CSV(s) to analyse, added together")
     src.add_argument("--from-hbase", action="store_true", help="read the live pipeline's results")
     parser.add_argument("--dataset", default="fox8-23 (Yang & Menczer, 2023)",
                         help="name shown on the dashboard")
     parser.add_argument("--out", default=str(OUT))
     args = parser.parse_args()
 
-    country_totals, world_topics = _from_hbase() if args.from_hbase else _from_csv(args.csv_path)
+    if not args.from_hbase and not args.csv_paths:
+        parser.error("give one or more CSV files, or --from-hbase")
+    country_totals, world_topics = _from_hbase() if args.from_hbase else _from_csv(*args.csv_paths)
     results = build(country_totals, world_topics, args.dataset)
     out = pathlib.Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

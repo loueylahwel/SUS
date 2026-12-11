@@ -33,3 +33,27 @@ def test_export_lists_regions_and_short_names():
     assert "SA" in out["regions"]["arab"]["codes"]
     names = {c["code"]: c["name"] for c in out["countries"]}
     assert names["PS"] == "Palestine"
+
+
+def test_export_adds_several_csvs_together(tmp_path):
+    import csv
+
+    from scripts.convert_cresci import EXTRA_FIELDS, tweet_to_event
+    from sus.export import _from_csv
+    from sus.ingest import EVENT_FIELDS, OPTIONAL_FIELDS
+
+    def write(name, uid, location):
+        user = {"id": uid, "screen_name": "u" + uid, "created_at": "Tue Jun 11 11:20:35 +0000 2013",
+                "followers_count": "50", "friends_count": "60", "statuses_count": "70",
+                "location": location}
+        tweet = {"id": "1" + uid, "text": "match day #football", "created_at": "Fri May 01 00:18:11 +0000 2015"}
+        path = tmp_path / name
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=EVENT_FIELDS + OPTIONAL_FIELDS + EXTRA_FIELDS)
+            writer.writeheader()
+            writer.writerow(tweet_to_event(tweet, user, "genuine_accounts"))
+        return str(path)
+
+    countries, world = _from_csv(write("a.csv", "1", "Roma, Italia"), write("b.csv", "2", "Tokyo, Japan"))
+    assert {"IT", "JP"} <= set(countries)
+    assert world["football"]["total"] == 2

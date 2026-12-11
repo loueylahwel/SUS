@@ -9,3 +9,4 @@ consumer.log
 .consumer.pid
 data/raw/
 data/fox8_events*.csv
+data/cresci_events*.csv

@@ -238,9 +238,9 @@
     const names = covered.map((c) => esc(c.name));
     const list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
     const note = covered.length
-      ? `Only <b>${covered.length} of its ${g.members.length} countries</b> appear in this dataset (${list}), with ${fmt(g.total)} engagements between them${g.suspicious ? "" : ", none of them from suspicious accounts"}.
-         Most accounts in the data say they are in the United States, so <b>no data here does not mean no fake activity</b>. A dataset collected in the region would fill this in.`
-      : `No account in this dataset says it is in the region. <b>No data does not mean no fake activity.</b>`;
+      ? `Only <b>${covered.length} of its ${g.members.length} countries</b> appear in the data (${list}), with ${fmt(g.total)} engagements between them${g.suspicious ? "" : ", none of them from suspicious accounts"}.
+         The data was not collected here, so <b>no data here does not mean no fake activity</b>. A dataset collected in the region would fill this in.`
+      : `No account in the data says it is in the region. <b>No data does not mean no fake activity.</b>`;
     const tiles = g.members.map((c) => {
       const cm = metric(c);
       return `<button type="button" class="tile${cm.total ? "" : " nodata"}" data-code="${c.code}">
@@ -272,7 +272,7 @@
     if (!c.total) {
       return `
         <div>${back}<p class="where">${esc(c.code)}</p><h2>${esc(c.name)} <span class="badge none">No data</span></h2></div>
-        <p class="empty">No account in this dataset says it is in ${esc(c.name)}. That does <b>not</b> mean ${esc(c.name)} is free of fake engagement: our sample simply doesn’t cover it.</p>
+        <p class="empty">No account in the data says it is in ${esc(c.name)}. That does <b>not</b> mean ${esc(c.name)} is free of fake engagement: our sample simply doesn’t cover it.</p>
         <p class="sub">Run SUS on data collected in ${esc(c.name)} to fill this in.</p>`;
     }
     const m = metric(c);
