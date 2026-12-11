@@ -19,18 +19,18 @@
   const OTHER = "Other";
   const MIN_ENGAGEMENTS = 50; // below this a number is a hint, not a measurement
 
-  // Fake-share colour bins (also used for the legend, the bars and the table).
+  // Fake-share colour bins (map, legend, bars and table).
   const BINS = [
     { test: (r) => r === 0, v: "--s0", label: "0%" },
-    { test: (r) => r < 0.10, v: "--s1", label: "under 10%" },
+    { test: (r) => r < 0.10, v: "--s1", label: "<10%" },
     { test: (r) => r < 0.25, v: "--s2", label: "10–25%" },
     { test: (r) => r < 0.50, v: "--s3", label: "25–50%" },
-    { test: () => true, v: "--s4", label: "50% or more" },
+    { test: () => true, v: "--s4", label: "50%+" },
   ];
   const shade = (ratio) => cssVar(BINS.find((b) => b.test(ratio)).v);
   const colorOf = (m) => (!m || !m.total ? cssVar("--nodata") : shade(m.ratio));
   // Darker versions of the same scale, readable as text on white.
-  const ink = (m) => (!m || !m.total ? "#9AA3B5" : m.ratio >= 0.5 ? cssVar("--s4") : m.ratio >= 0.25 ? cssVar("--s3")
+  const ink = (m) => (!m || !m.total ? "#98A1B3" : m.ratio >= 0.5 ? cssVar("--s4") : m.ratio >= 0.25 ? cssVar("--s3")
     : m.ratio >= 0.10 ? "#C0561E" : m.ratio > 0 ? "#A8741A" : cssVar("--muted"));
 
   const countries = R.countries;
@@ -43,8 +43,37 @@
   const AGENDAS = R.world.agendas.filter((a) => a.agenda !== OTHER).sort((a, b) => b.ratio - a.ratio)
     .concat(R.world.agendas.filter((a) => a.agenda === OTHER));
 
-  let selected = null;
-  let lens = null; // null = all topics, otherwise an agenda name
+  /* ---------- Regions: totals summed over their member countries ---------- */
+  const REGIONS = {};
+  Object.entries(R.regions || {}).forEach(([key, r]) => {
+    const members = r.codes.map((code) => byCode.get(code)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+    const agendas = new Map(), tags = new Map();
+    let total = 0, suspicious = 0;
+    members.forEach((c) => {
+      total += c.total; suspicious += c.suspicious;
+      (c.agendas || []).forEach((a) => {
+        const x = agendas.get(a.agenda) || { agenda: a.agenda, total: 0, suspicious: 0 };
+        x.total += a.total; x.suspicious += a.suspicious; agendas.set(a.agenda, x);
+      });
+      (c.hashtags || []).forEach((h) => {
+        const x = tags.get(h.tag) || { tag: h.tag, agenda: h.agenda, total: 0, suspicious: 0 };
+        x.total += h.total; x.suspicious += h.suspicious; tags.set(h.tag, x);
+      });
+    });
+    const withRatio = (x) => ({ ...x, ratio: x.total ? x.suspicious / x.total : 0 });
+    REGIONS[key] = {
+      key, name: r.name, members, codes: new Set(r.codes), total, suspicious,
+      ratio: total ? suspicious / total : 0,
+      agendas: [...agendas.values()].map(withRatio),
+      hashtags: [...tags.values()].map(withRatio).sort((a, b) => b.suspicious - a.suspicious),
+    };
+  });
+
+  let selected = null; // a country, or null for the whole world / region
+  let lens = null;     // null = all topics, otherwise an agenda name
+  let region = null;   // null = whole world, otherwise a key of REGIONS
+
+  const inRegion = (c) => !region || REGIONS[region].codes.has(c.code);
 
   /* ---------- Numbers under the current lens ---------- */
   const EMPTY = { total: 0, suspicious: 0, ratio: 0 };
@@ -57,37 +86,43 @@
     const list = (c.agendas || []).filter((a) => a.suspicious);
     return list.find((a) => a.agenda !== OTHER) || list[0] || null;
   };
+  // Countries ranked by fake share. Worldwide only well-measured ones count; inside a region, any with data.
   function ranking() {
-    return countries.filter((c) => metric(c).total >= MIN_ENGAGEMENTS).sort((a, b) => metric(b).ratio - metric(a).ratio);
+    const min = region ? 1 : MIN_ENGAGEMENTS;
+    return countries.filter((c) => inRegion(c) && metric(c).total >= min)
+      .sort((a, b) => metric(b).ratio - metric(a).ratio || metric(b).total - metric(a).total);
   }
 
-  /* ---------- Headline stats ---------- */
-  const topAgenda = AGENDAS[0];
   const ICONS = {
-    alert: '<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg>',
-    target: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
-    globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
     info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>',
   };
-  $("stats").innerHTML = `
-    <div class="stat"><div class="ico hot">${ICONS.alert}</div>
-      <div class="big hot" data-count="${R.world.ratio * 100}" data-suffix="%">${pct(R.world.ratio)}</div>
-      <p>of hashtag engagement worldwide came from suspicious accounts</p></div>
-    <div class="stat"><div class="ico">${ICONS.target}</div>
-      <div class="big">${esc(topAgenda.agenda)}</div>
-      <p>is the most fake-pushed agenda: ${pct(topAgenda.ratio)} of its engagement is suspicious. <a href="#map" id="see-top">See it on the map</a></p></div>
-    <div class="stat"><div class="ico">${ICONS.globe}</div>
-      <div class="big"><span data-count="${withData.length}">${withData.length}</span> <small>of ${countries.length}</small></div>
-      <p>countries appear in this dataset. The rest show as “no data”.</p></div>`;
-  $("see-top").addEventListener("click", () => setLens(topAgenda.agenda));
+
+  /* ---------- Hero ---------- */
+  const topAgenda = AGENDAS[0];
+  const C = 2 * Math.PI * 48;
+  $("donut").innerHTML = `
+    <p class="cap">Worldwide</p>
+    <div class="donut">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="48"/>
+        <circle class="arc" cx="60" cy="60" r="48" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+      <div class="donut-num"><b data-count="${R.world.ratio * 100}" data-suffix="%">${pct(R.world.ratio)}</b><span>fake engagement</span></div>
+    </div>
+    <p><b>${fmt(R.world.suspicious)}</b> of ${fmt(R.world.total)} hashtag engagements came from suspicious accounts.</p>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector(".donut .arc").style.strokeDashoffset = C * (1 - R.world.ratio);
+  }));
+  $("kpis").innerHTML = `
+    <div><dt>most fake-pushed agenda · ${pct(topAgenda.ratio)} fake</dt><dd>${esc(topAgenda.agenda)}</dd></div>
+    <div><dt>hashtag engagements analysed</dt><dd data-count="${R.world.total}">${fmt(R.world.total)}</dd></div>
+    <div><dt>countries with data</dt><dd>${withData.length} <span style="color:var(--faint);font-size:18px">/ ${countries.length}</span></dd></div>`;
 
   function countUp(el) {
     const end = parseFloat(el.dataset.count), suffix = el.dataset.suffix || "";
     if (reduceMotion) return;
-    const t0 = performance.now(), dur = 1100;
+    const t0 = performance.now(), dur = 1200;
     const step = (t) => {
       const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = Math.round(end * e) + suffix;
+      el.textContent = fmt(Math.round(end * e)) + suffix;
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -106,13 +141,23 @@
   });
   function setLens(agenda) {
     lens = agenda;
-    renderLens();
-    renderLegend();
-    recolor();
-    renderPanel(selected);
-    renderTable();
-    renderLeaders();
+    renderAll();
   }
+
+  /* ---------- Region ---------- */
+  function setRegion(key) {
+    region = key && REGIONS[key] ? key : null;
+    if (selected && !inRegion(selected)) selected = null;
+    document.querySelectorAll("#region-seg button").forEach((b) => b.setAttribute("aria-selected", String((b.dataset.region || null) === region)));
+    renderAll();
+    if (selected) zoomTo(selected); else zoomToRegion();
+    updateHash();
+  }
+  $("region-seg").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) { selected = null; setRegion(b.dataset.region || null); }
+  });
+  document.querySelectorAll("a[data-region]").forEach((a) => a.addEventListener("click", () => { selected = null; setRegion(a.dataset.region); }));
 
   /* ---------- Search ---------- */
   $("country-list").innerHTML = countries.map((c) => `<option value="${esc(c.name)}">`).join("");
@@ -124,7 +169,6 @@
   };
   $("search").addEventListener("change", (e) => pick(e.target.value));
   $("search").addEventListener("keydown", (e) => { if (e.key === "Enter") pick(e.target.value); });
-  $("world-btn").addEventListener("click", () => select(null, { zoom: true }));
 
   /* ---------- Side panel ---------- */
   function agendaBars(c) {
@@ -140,7 +184,7 @@
       </div>`).join("")}</div>`;
   }
   function tagChips(c) {
-    let list = c.hashtags || [];
+    let list = (c.hashtags || []).filter((h) => h.suspicious);
     if (lens) list = list.filter((h) => h.agenda === lens);
     if (!list.length) {
       return `<p class="empty">${lens ? `None of the most faked hashtags here are about ${esc(lens)}.` : "No hashtag had suspicious engagement here."}</p>`;
@@ -148,70 +192,120 @@
     return `<div class="tags">${list.slice(0, 10).map((h) => `<span class="tag" title="${esc(h.agenda)} · ${fmt(h.suspicious)} of ${fmt(h.total)}">#${esc(h.tag)} · <b>${pct(h.ratio)}</b></span>`).join("")}</div>`;
   }
   const scope = () => (lens ? `${esc(lens)} engagements` : "hashtag engagements");
+  const lensTag = () => (lens ? `<span class="lens-tag">${esc(lens)}</span>` : "");
+  const headline = (m, where) => (m.total
+    ? `<div class="big" style="color:${ink(m)}">${pct(m.ratio)}</div>
+       <p class="sub">of ${fmt(m.total)} ${scope()} ${where} came from suspicious accounts.</p>`
+    : `<div class="big" style="color:var(--faint)">—</div><p class="sub">No ${lens ? esc(lens) + " " : ""}engagement ${where}.</p>`);
 
-  function facts(c) {
-    const m = metric(c), w = metric(R.world);
-    const out = [];
-    if (c === R.world) {
-      out.push(`<div class="fact"><b>${fmt(m.suspicious)}</b><span>suspicious engagements</span></div>`);
-      const n = countries.filter((x) => metric(x).total).length;
-      out.push(`<div class="fact"><b>${n}</b><span>countries with ${lens ? esc(lens) : "any"} data</span></div>`);
-    } else if (m.total >= MIN_ENGAGEMENTS) {
-      const rank = ranking();
-      const i = rank.indexOf(c);
-      if (i >= 0) out.push(`<div class="fact"><b>#${i + 1} <small style="font-size:14px;color:var(--muted)">of ${rank.length}</small></b><span>most faked, among countries with enough data</span></div>`);
-      if (w.ratio) out.push(`<div class="fact"><b>${(m.ratio / w.ratio).toFixed(1)}×</b><span>the world rate (${pct(w.ratio)})</span></div>`);
-    }
+  function worldPanel() {
+    const m = metric(R.world);
+    const n = countries.filter((x) => metric(x).total).length;
+    return `
+      <div><p class="where">Whole world</p><h2>Everywhere in the data</h2></div>
+      <div>${lensTag()}${headline(m, "worldwide")}
+        ${lens ? "" : `<p class="sub">${fmt(R.world.unknown_location)} of them had no usable location.</p>`}</div>
+      <div class="facts">
+        <div class="fact"><b>${fmt(m.suspicious)}</b><span>suspicious engagements</span></div>
+        <div class="fact"><b>${n}</b><span>countries with ${lens ? esc(lens) : "any"} data</span></div>
+      </div>
+      <div><h3>Most fake-pushed agendas</h3>${agendaBars(R.world)}</div>
+      <div><h3>Most fake-pushed hashtags</h3>${tagChips(R.world)}</div>
+      <p class="hint">${ICONS.info}Click a country on the map, or an agenda to colour the map by it.</p>`;
+  }
+
+  function regionPanel(g) {
+    const m = metric(g);
+    const covered = g.members.filter((c) => c.total);
+    const names = covered.map((c) => esc(c.name));
+    const list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+    const note = covered.length
+      ? `Only <b>${covered.length} of its ${g.members.length} countries</b> appear in this dataset (${list}), with ${fmt(g.total)} engagements between them${g.suspicious ? "" : ", none of them from suspicious accounts"}.
+         Most accounts in the data say they are in the United States, so <b>no data here does not mean no fake activity</b>. A dataset collected in the region would fill this in.`
+      : `No account in this dataset says it is in the region. <b>No data does not mean no fake activity.</b>`;
+    const tiles = g.members.map((c) => {
+      const cm = metric(c);
+      return `<button type="button" class="tile${cm.total ? "" : " nodata"}" data-code="${c.code}">
+        <span>${esc(c.name)}</span><b style="color:${cm.total ? ink(cm) : "inherit"}">${cm.total ? pct(cm.ratio) : "No data"}</b></button>`;
+    }).join("");
+    return `
+      <div><p class="where">Region</p><h2>${esc(g.name)}</h2></div>
+      <div>${lensTag()}${headline(m, "from accounts in the region")}</div>
+      <div class="facts">
+        <div class="fact"><b>${covered.length} <small>of ${g.members.length}</small></b><span>countries with data</span></div>
+        <div class="fact"><b>${fmt(g.suspicious)}</b><span>suspicious engagements</span></div>
+      </div>
+      <p class="note">${note}</p>
+      <div><h3>Countries in the region</h3><div class="tiles">${tiles}</div></div>
+      <div><h3>Most fake-pushed agendas</h3>${agendaBars(g)}</div>`;
+  }
+
+  function countryFacts(c) {
+    const m = metric(c), base = metric(region ? REGIONS[region] : R.world);
+    if (m.total < MIN_ENGAGEMENTS) return "";
+    const rank = ranking(), i = rank.indexOf(c), out = [];
+    if (i >= 0) out.push(`<div class="fact"><b>#${i + 1} <small>of ${rank.length}</small></b><span>most faked ${region ? "in the region" : "among countries with enough data"}</span></div>`);
+    if (base.ratio) out.push(`<div class="fact"><b>${(m.ratio / base.ratio).toFixed(1)}×</b><span>the ${region ? "region" : "world"} rate (${pct(base.ratio)})</span></div>`);
     return out.length ? `<div class="facts">${out.join("")}</div>` : "";
   }
 
-  function renderPanel(c) {
-    const p = $("panel");
-    const lensTag = lens ? `<span class="lens-tag">${esc(lens)}</span>` : "";
-    let html;
-    if (!c) {
-      const m = metric(R.world);
-      html = `
-        <div><p class="where">Whole world</p><h2>Everywhere in the data</h2></div>
-        <div>${lensTag}<div class="big" style="color:${ink(m)}">${pct(m.ratio)}</div>
-          <p class="sub">of ${fmt(m.total)} ${scope()} came from suspicious accounts.${lens ? "" : ` ${fmt(R.world.unknown_location)} of them had no usable location.`}</p></div>
-        ${facts(R.world)}
-        <div><h3>Most fake-pushed agendas</h3>${agendaBars(R.world)}</div>
-        <div><h3>Most fake-pushed hashtags</h3>${tagChips(R.world)}</div>
-        <p class="hint">${ICONS.info}Click a country on the map, or an agenda to colour the map by it.</p>`;
-    } else if (!c.total) {
-      html = `
-        <div><p class="where">${esc(c.code)}</p><h2>${esc(c.name)} <span class="badge none">No data</span></h2></div>
+  function countryPanel(c) {
+    const back = region ? `<button type="button" class="back" data-back>← ${esc(REGIONS[region].name)}</button>` : "";
+    if (!c.total) {
+      return `
+        <div>${back}<p class="where">${esc(c.code)}</p><h2>${esc(c.name)} <span class="badge none">No data</span></h2></div>
         <p class="empty">No account in this dataset says it is in ${esc(c.name)}. That does <b>not</b> mean ${esc(c.name)} is free of fake engagement: our sample simply doesn’t cover it.</p>
         <p class="sub">Run SUS on data collected in ${esc(c.name)} to fill this in.</p>`;
-    } else {
-      const m = metric(c);
-      const low = m.total > 0 && m.total < MIN_ENGAGEMENTS;
-      const headline = m.total
-        ? `<div class="big" style="color:${ink(m)}">${pct(m.ratio)}</div>
-           <p class="sub">of ${fmt(m.total)} ${scope()} from accounts in ${esc(c.name)} came from suspicious accounts.${low ? " Few engagements: treat this as a hint." : ""}</p>`
-        : `<div class="big" style="color:#9AA3B5">—</div><p class="sub">No ${esc(lens)} engagement from accounts in ${esc(c.name)}.</p>`;
-      html = `
-        <div><p class="where">${esc(c.code)}</p><h2>${esc(c.name)}${low ? '<span class="badge">Low data</span>' : ""}</h2></div>
-        <div>${lensTag}${headline}</div>
-        ${facts(c)}
-        <div><h3>Most fake-pushed agendas</h3>${agendaBars(c)}</div>
-        <div><h3>Most fake-pushed hashtags</h3>${tagChips(c)}</div>`;
     }
-    p.innerHTML = html;
+    const m = metric(c);
+    const low = m.total > 0 && m.total < MIN_ENGAGEMENTS;
+    return `
+      <div>${back}<p class="where">${esc(c.code)}</p><h2>${esc(c.name)}${low ? '<span class="badge">Low data</span>' : ""}</h2></div>
+      <div>${lensTag()}${headline(m, `from accounts in ${esc(c.name)}`)}
+        ${low ? '<p class="sub">Few engagements: treat this as a hint, not a measurement.</p>' : ""}</div>
+      ${countryFacts(c)}
+      <div><h3>Most fake-pushed agendas</h3>${agendaBars(c)}</div>
+      <div><h3>Most fake-pushed hashtags</h3>${tagChips(c)}</div>`;
+  }
+
+  function renderPanel() {
+    const p = $("panel");
+    p.innerHTML = selected ? countryPanel(selected) : region ? regionPanel(REGIONS[region]) : worldPanel();
     if (!reduceMotion) { p.classList.remove("swap"); void p.offsetWidth; p.classList.add("swap"); }
   }
   $("panel").addEventListener("click", (e) => {
     const row = e.target.closest(".bar-row");
-    if (row) setLens(row.dataset.agenda === lens ? null : row.dataset.agenda);
+    if (row) return setLens(row.dataset.agenda === lens ? null : row.dataset.agenda);
+    const tile = e.target.closest(".tile");
+    if (tile) return select(byCode.get(tile.dataset.code), { zoom: true });
+    if (e.target.closest("[data-back]")) select(null, { zoom: true });
+  });
+
+  /* ---------- Most faked countries ---------- */
+  function renderLeaders() {
+    const top = ranking().slice(0, 8);
+    $("leaders-title").textContent = region
+      ? `Countries in the ${REGIONS[region].name} with data`
+      : lens ? `Most faked countries on ${lens}` : "Most faked countries";
+    $("leaders-sub").textContent = region ? (lens ? `${lens} only` : "") : `with at least ${MIN_ENGAGEMENTS} engagements`;
+    $("leaders").innerHTML = top.length ? top.map((c, i) => {
+      const m = metric(c);
+      return `<li data-code="${c.code}" class="${selected === c ? "sel" : ""}"><span class="rk">${i + 1}</span>
+        <span class="nm">${esc(c.name)}</span>
+        <span class="pc" style="color:${ink(m)}">${pct(m.ratio)} <small>of ${fmt(m.total)}</small></span></li>`;
+    }).join("") : `<li class="empty-li">No country here has ${lens ? esc(lens) + " " : ""}data yet.</li>`;
+  }
+  $("leaders").addEventListener("click", (e) => {
+    const li = e.target.closest("li[data-code]");
+    if (li) select(byCode.get(li.dataset.code), { zoom: true });
   });
 
   /* ---------- Table ---------- */
   let sortKey = "ratio", sortAsc = false;
   function renderTable() {
-    const showEmpty = $("show-empty").checked;
+    const showEmpty = $("show-empty").checked || !!region; // a region lists all its countries
     const q = $("filter").value.trim().toLowerCase();
-    const rows = countries.filter((c) => (showEmpty || metric(c).total) && (!q || c.name.toLowerCase().includes(q) || c.code.toLowerCase() === q));
+    const rows = countries.filter((c) => inRegion(c) && (showEmpty || metric(c).total) && (!q || c.name.toLowerCase().includes(q) || c.code.toLowerCase() === q));
     rows.sort((a, b) => {
       let d;
       if (sortKey === "name") d = a.name.localeCompare(b.name);
@@ -229,10 +323,11 @@
       th.classList.toggle("asc", th.dataset.sort === sortKey && sortAsc);
     });
     document.querySelector("th.share-col").textContent = lens ? `Fake share · ${lens}` : "Fake share";
-    const n = countries.filter((c) => metric(c).total).length;
-    $("table-sub").textContent = lens
-      ? `${n} countries with ${lens} engagement. Click a row to see it on the map.`
-      : `${n} countries with data. Click a row to see it on the map.`;
+    $("table-title").textContent = region ? REGIONS[region].name : "All countries";
+    $("show-empty").closest("label").hidden = !!region;
+    const pool = countries.filter(inRegion);
+    const n = pool.filter((c) => metric(c).total).length;
+    $("table-sub").textContent = `${region ? `${pool.length} countries, ` : ""}${n} with ${lens ? lens + " " : ""}data. Click a row to see it on the map.`;
     const body = document.querySelector("#table tbody");
     if (!rows.length) { body.innerHTML = '<tr class="no-rows"><td colspan="4">No country matches.</td></tr>'; return; }
     body.innerHTML = rows.map((c) => {
@@ -262,26 +357,11 @@
     $("map").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
   });
 
-  /* ---------- Most faked countries ---------- */
-  function renderLeaders() {
-    const top = ranking().slice(0, 8);
-    $("leaders-title").textContent = lens ? `Most faked countries on ${lens}` : "Most faked countries";
-    $("leaders").innerHTML = top.length ? top.map((c, i) => {
-      const m = metric(c);
-      return `<li data-code="${c.code}" class="${selected === c ? "sel" : ""}"><span class="rk">${i + 1}</span>
-        <span class="nm">${esc(c.name)}</span>
-        <span class="pc" style="color:${ink(m)}">${pct(m.ratio)} <small>of ${fmt(m.total)}</small></span></li>`;
-    }).join("") : `<li style="cursor:default">No country has enough ${lens ? esc(lens) + " " : ""}data yet.</li>`;
-  }
-  $("leaders").addEventListener("click", (e) => {
-    const li = e.target.closest("li[data-code]");
-    if (li) select(byCode.get(li.dataset.code), { zoom: true });
-  });
-
   /* ---------- Legend ---------- */
   function renderLegend() {
-    $("legend").innerHTML = BINS.map((b) => `<span><i style="background:${cssVar(b.v)}"></i>${b.label}</span>`).join("") +
-      `<span><i style="background:${cssVar("--nodata")}"></i>No data</span>` +
+    $("legend").innerHTML =
+      `<div class="scale">${BINS.map((b) => `<span class="bin"><i style="background:${cssVar(b.v)}"></i><small>${b.label}</small></span>`).join("")}</div>` +
+      `<span class="nd"><i></i>No data</span>` +
       `<span class="lens-note">${lens ? `Fake share of ${esc(lens)} only` : "Fake share of all hashtag engagement"}</span>`;
   }
 
@@ -322,32 +402,42 @@
       $("zoom").hidden = false;
       recolor();
       highlight();
-      if (selected) zoomTo(selected, false);
+      if (selected) zoomTo(selected, false); else zoomToRegion(false);
       requestAnimationFrame(() => $("world-map").classList.add("ready"));
     });
   }
   function recolor() {
-    if (paths) paths.style("fill", (f) => colorOf(metric(byNumeric.get(f.id))));
+    if (!paths) return;
+    paths.style("fill", (f) => colorOf(metric(byNumeric.get(f.id))))
+      .classed("dim", (f) => { const c = byNumeric.get(f.id); return !!region && !(c && inRegion(c)); });
   }
   function highlight() {
     if (!paths) return;
     paths.classed("selected", (f) => selected && f.id === selected.numeric);
     paths.filter((f) => selected && f.id === selected.numeric).raise();
   }
+  function zoomToBounds([[x0, y0], [x1, y1]], fill, animate) {
+    const t = svg.transition().duration(animate && !reduceMotion ? 750 : 0);
+    const k = Math.max(1, Math.min(5, fill / Math.max((x1 - x0) / W, (y1 - y0) / H)));
+    t.call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
+  }
   // Zoom to the country's largest piece of land, so overseas territories don't flatten the view.
   function zoomTo(c, animate = true) {
     if (!svg) return;
-    const t = svg.transition().duration(animate && !reduceMotion ? 750 : 0);
     const f = c && paths.data().find((x) => x.id === c.numeric);
-    if (!f) return t.call(zoom.transform, d3.zoomIdentity);
+    if (!f) return zoomToRegion(animate);
     let shape = f;
     if (f.geometry.type === "MultiPolygon") {
       shape = f.geometry.coordinates.map((coords) => ({ type: "Polygon", coordinates: coords }))
         .reduce((a, b) => (d3.geoArea(a) >= d3.geoArea(b) ? a : b));
     }
-    const [[x0, y0], [x1, y1]] = geoPath.bounds(shape);
-    const k = Math.max(1, Math.min(5, 0.55 / Math.max((x1 - x0) / W, (y1 - y0) / H)));
-    t.call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
+    zoomToBounds(geoPath.bounds(shape), 0.55, animate);
+  }
+  function zoomToRegion(animate = true) {
+    if (!svg) return;
+    if (!region) return svg.transition().duration(animate && !reduceMotion ? 750 : 0).call(zoom.transform, d3.zoomIdentity);
+    const feats = paths.data().filter((f) => { const c = byNumeric.get(f.id); return c && inRegion(c); });
+    zoomToBounds(geoPath.bounds({ type: "FeatureCollection", features: feats }), 0.9, animate);
   }
   $("zoom").addEventListener("click", (e) => {
     const b = e.target.closest("button");
@@ -355,28 +445,41 @@
     const t = svg.transition().duration(reduceMotion ? 0 : 300);
     if (b.dataset.z === "in") t.call(zoom.scaleBy, 1.6);
     else if (b.dataset.z === "out") t.call(zoom.scaleBy, 1 / 1.6);
-    else t.call(zoom.transform, d3.zoomIdentity);
+    else zoomToRegion();
   });
 
   /* ---------- Selection ---------- */
   function select(c, opts = {}) {
+    if (c && region && !inRegion(c)) { region = null; selected = c; return setRegion(null); }
     selected = c;
-    renderPanel(c);
+    renderPanel();
     highlight();
-    if (opts.zoom) zoomTo(c);
+    if (opts.zoom) { if (c) zoomTo(c); else zoomToRegion(); }
     document.querySelectorAll("#table tbody tr, #leaders li").forEach((el) => el.classList.toggle("sel", !!c && el.dataset.code === c.code));
-    $("world-btn").classList.toggle("on", !c);
     $("search").value = c ? c.name : "";
-    history.replaceState(null, "", c ? `#country=${c.code}` : location.pathname + location.search);
+    updateHash();
+  }
+  function updateHash() {
+    const parts = [];
+    if (region) parts.push(`region=${region}`);
+    if (selected) parts.push(`country=${selected.code}`);
+    history.replaceState(null, "", parts.length ? "#" + parts.join("&") : location.pathname + location.search);
+  }
+
+  function renderAll() {
+    renderLens();
+    renderLegend();
+    recolor();
+    renderPanel();
+    renderTable();
+    renderLeaders();
   }
 
   /* ---------- Start ---------- */
-  renderLens();
-  renderLegend();
-  renderTable();
-  renderLeaders();
-  const fromHash = (location.hash.match(/country=([A-Z]{2})/) || [])[1];
-  select(fromHash ? byCode.get(fromHash) || null : null);
+  const hashRegion = (location.hash.match(/region=([a-z]+)/) || [])[1];
+  const hashCountry = (location.hash.match(/country=([A-Z]{2})/) || [])[1];
+  selected = hashCountry ? byCode.get(hashCountry) || null : null;
+  setRegion(hashRegion || null);
   try {
     drawMap().catch(() => { $("world-map").hidden = true; $("map-msg").hidden = false; });
   } catch (e) {

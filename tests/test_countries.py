@@ -80,3 +80,17 @@ def test_rank_countries_orders_by_share_and_skips_unknown():
     assert [r["country"] for r in rows] == ["US", "TN"]
     assert rows[0]["suspicious_ratio"] == 0.5
     assert rows[0]["most_pushed"] == "crypto"
+
+
+def test_arab_world_and_maghreb_locations():
+    from sus.geo import country_from_text
+
+    assert country_from_text("saudia arabia") == "SA"
+    assert country_from_text("KSA") == "SA"
+    assert country_from_text("الرياض، السعودية") == "SA"
+    assert country_from_text("Sousse, Tunisie") == "TN"
+    assert country_from_text("تونس") == "TN"
+    assert country_from_text("Casablanca") == "MA"
+    assert country_from_text("Oran") == "DZ"
+    assert country_from_text("القاهرة") == "EG"
+    assert country_from_text("Medina, OH") == "US"  # the US state still wins

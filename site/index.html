@@ -5,71 +5,94 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SUS: who is faking the trends, and where?</title>
 <meta name="description" content="Fake engagement by country: which agendas fake accounts push, around the world.">
-<link rel="icon" href="img/sus-logo.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23C8321F'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap top-inner">
-    <a class="brand" href="#"><img src="img/sus-logo.png" alt="" width="34" height="43"><span>SUS</span></a>
-    <nav><a href="#map">Map</a><a href="#countries">All countries</a></nav>
+    <a class="brand" href="#" aria-label="SUS, back to top">SUS<span class="pip" aria-hidden="true"></span></a>
+    <nav>
+      <a href="#map">Map</a>
+      <a href="#map" data-region="arab">Arab world</a>
+      <a href="#countries">All countries</a>
+    </nav>
   </div>
 </header>
 
 <main>
-  <section class="hero wrap">
-    <p class="eyebrow">Fake engagement, country by country</p>
-    <h1>Who is faking the trends, <span class="hl">and where?</span></h1>
-    <p class="lead">Pick any country to see how much of its activity comes from fake or coordinated accounts, and which agendas they push hardest.</p>
-    <div class="stats" id="stats"></div>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow"><span class="live"></span>Fake engagement, country by country</p>
+        <h1>Who is faking the trends, <span class="hl">and where?</span></h1>
+        <p class="lead">See how much of each country’s activity comes from fake or coordinated accounts, and which agendas they push hardest.</p>
+        <div class="cta">
+          <a class="btn primary" href="#map">Explore the map</a>
+          <a class="btn" href="#map" data-region="arab">Arab world &amp; North Africa</a>
+        </div>
+        <dl class="kpis" id="kpis"></dl>
+      </div>
+      <div class="donut-card" id="donut"></div>
+    </div>
   </section>
 
-  <section class="wrap explore" id="map">
-    <div class="left">
-    <div class="map-card card">
-      <div class="map-head">
-        <label class="search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="search" list="country-list" placeholder="Search a country…" autocomplete="off" aria-label="Search a country">
-          <datalist id="country-list"></datalist>
-        </label>
-        <button class="ghost" id="world-btn" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-          Whole world
-        </button>
+  <section class="wrap block" id="map">
+    <div class="block-head">
+      <div>
+        <p class="eyebrow">Explore</p>
+        <h2>Fake engagement on the map</h2>
       </div>
-      <div class="lens">
-        <span class="lens-label">Colour by</span>
-        <div class="chips" id="lens" role="tablist" aria-label="Colour the map by agenda"></div>
+      <div class="seg" id="region-seg" role="tablist" aria-label="Region">
+        <button type="button" role="tab" data-region="" aria-selected="true">Whole world</button>
+        <button type="button" role="tab" data-region="arab" aria-selected="false">Arab world &amp; North Africa</button>
       </div>
-      <div class="map-box">
-        <div class="map" id="world-map" role="img" aria-label="World map of fake-engagement share by country"></div>
-        <div class="zoom" id="zoom" hidden>
-          <button type="button" data-z="in" aria-label="Zoom in">+</button>
-          <button type="button" data-z="out" aria-label="Zoom out">−</button>
-          <button type="button" data-z="reset" aria-label="Reset zoom">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-          </button>
+    </div>
+
+    <div class="explore">
+      <div class="left">
+        <div class="map-card card">
+          <div class="map-head">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="search" list="country-list" placeholder="Search a country…" autocomplete="off" aria-label="Search a country">
+              <datalist id="country-list"></datalist>
+            </label>
+          </div>
+          <div class="lens">
+            <span class="lens-label">Colour by</span>
+            <div class="chips" id="lens" role="tablist" aria-label="Colour the map by agenda"></div>
+          </div>
+          <div class="map-box">
+            <div class="map" id="world-map" role="img" aria-label="World map of fake-engagement share by country"></div>
+            <div class="zoom" id="zoom" hidden>
+              <button type="button" data-z="in" aria-label="Zoom in">+</button>
+              <button type="button" data-z="out" aria-label="Zoom out">−</button>
+              <button type="button" data-z="reset" aria-label="Reset zoom">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="legend" id="legend"></div>
+          <p class="map-msg" id="map-msg" hidden>The map could not load (it needs an internet connection). The country search and table below still work.</p>
+        </div>
+        <div class="card leaders">
+          <div class="leaders-head"><h3 id="leaders-title">Most faked countries</h3><span class="sub" id="leaders-sub"></span></div>
+          <ol id="leaders"></ol>
         </div>
       </div>
-      <div class="legend" id="legend"></div>
-      <p class="map-msg" id="map-msg" hidden>The map could not load (it needs an internet connection). The country search and table below still work.</p>
+      <aside class="panel card" id="panel" aria-live="polite"></aside>
     </div>
-    <div class="card leaders">
-      <div class="leaders-head"><h3 id="leaders-title">Most faked countries</h3><span class="sub">with at least 50 engagements</span></div>
-      <ol id="leaders"></ol>
-    </div>
-    </div>
-    <aside class="panel card" id="panel" aria-live="polite"></aside>
   </section>
 
-  <section class="wrap" id="countries">
-    <div class="section-head">
+  <section class="wrap block" id="countries">
+    <div class="block-head">
       <div>
-        <h2>All countries</h2>
+        <p class="eyebrow">Every country</p>
+        <h2 id="table-title">All countries</h2>
         <p class="sub" id="table-sub"></p>
       </div>
       <div class="table-tools">
@@ -96,9 +119,9 @@
 
 <div class="tip" id="tip" hidden></div>
 
-<script src="data/results.js?v=8"></script>
+<script src="data/results.js?v=13"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

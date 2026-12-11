@@ -18,7 +18,7 @@ import pathlib
 from datetime import datetime, timezone
 
 from .agenda import agenda_of, by_agenda
-from .geo import UNKNOWN
+from .geo import REGIONS, UNKNOWN, country_name
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "site" / "data" / "results.js"
 LOW_DATA = 50  # below this many engagements a country's numbers are shaky
@@ -52,12 +52,12 @@ def build(country_totals: dict[str, dict[str, dict]], world_topics: dict[str, di
     world_total = sum(t["total"] for t in world_topics.values())
     world_susp = sum(t["suspicious"] for t in world_topics.values())
     countries = []
-    for c in sorted(pycountry.countries, key=lambda c: getattr(c, "common_name", c.name)):
+    for c in sorted(pycountry.countries, key=lambda c: country_name(c.alpha_2)):
         topics = country_totals.get(c.alpha_2, {})
         total = sum(t["total"] for t in topics.values())
         susp = sum(t["suspicious"] for t in topics.values())
         entry = {"code": c.alpha_2, "numeric": c.numeric,
-                 "name": getattr(c, "common_name", None) or c.name,
+                 "name": country_name(c.alpha_2),
                  "total": total, "suspicious": susp, "ratio": _ratio(susp, total),
                  "low_data": 0 < total < LOW_DATA}
         if total:
@@ -73,6 +73,7 @@ def build(country_totals: dict[str, dict[str, dict]], world_topics: dict[str, di
                   "unknown_location": sum(t["total"] for t in unknown.values()),
                   "agendas": _agendas(world_topics), "hashtags": _hashtags(world_topics)},
         "countries": countries,
+        "regions": REGIONS,
     }
 
 

@@ -19,6 +19,15 @@ from functools import lru_cache
 
 UNKNOWN = "ZZ"  # ISO 3166 user-assigned code, used here for "no country found"
 
+# Regions the public dashboard can focus on. Arab League members plus Western Sahara.
+REGIONS = {
+    "arab": {
+        "name": "Arab world & North Africa",
+        "codes": ["DZ", "BH", "KM", "DJ", "EG", "IQ", "JO", "KW", "LB", "LY", "MR", "MA",
+                  "OM", "PS", "QA", "SA", "SO", "SD", "SY", "TN", "AE", "YE", "EH"],
+    },
+}
+
 # Common spellings that pycountry does not list.
 _ALIASES = {
     "usa": "US", "u.s.a": "US", "u.s.a.": "US", "u.s": "US", "u.s.": "US", "us": "US",
@@ -52,6 +61,41 @@ _CITIES = {
     "tehran": "IR", "tel aviv": "IL", "doha": "QA", "abu dhabi": "AE",
 }
 
+# The Arab world and North Africa: spellings, French names, Arabic script and
+# big cities, since profiles there rarely use the English country name.
+_ARAB_WORLD = {
+    # Saudi Arabia
+    "ksa": "SA", "k.s.a": "SA", "saudi": "SA", "saudia": "SA", "saudia arabia": "SA",
+    "saudi arabia": "SA", "jeddah": "SA", "jiddah": "SA", "mecca": "SA", "makkah": "SA",
+    "medina": "SA", "madinah": "SA", "dammam": "SA", "khobar": "SA", "al khobar": "SA",
+    "السعودية": "SA", "المملكة العربية السعودية": "SA", "الرياض": "SA", "جدة": "SA",
+    "مكة": "SA", "مكة المكرمة": "SA", "المدينة المنورة": "SA", "الدمام": "SA",
+    # United Arab Emirates
+    "u.a.e": "AE", "u.a.e.": "AE", "emirates": "AE", "sharjah": "AE", "ajman": "AE",
+    "الإمارات": "AE", "الامارات": "AE", "دبي": "AE", "أبوظبي": "AE", "ابوظبي": "AE",
+    # Gulf
+    "kuwait city": "KW", "الكويت": "KW", "قطر": "QA", "الدوحة": "QA",
+    "manama": "BH", "البحرين": "BH", "muscat": "OM", "عمان": "OM", "مسقط": "OM",
+    # Levant, Iraq, Yemen
+    "amman": "JO", "الأردن": "JO", "الاردن": "JO", "beirut": "LB", "liban": "LB",
+    "لبنان": "LB", "بيروت": "LB", "damascus": "SY", "aleppo": "SY", "سوريا": "SY",
+    "دمشق": "SY", "baghdad": "IQ", "erbil": "IQ", "basra": "IQ", "العراق": "IQ",
+    "بغداد": "IQ", "gaza": "PS", "ramallah": "PS", "فلسطين": "PS", "غزة": "PS",
+    "sanaa": "YE", "aden": "YE", "اليمن": "YE", "صنعاء": "YE",
+    # Egypt and Sudan
+    "egypte": "EG", "égypte": "EG", "alexandria": "EG", "giza": "EG", "مصر": "EG",
+    "القاهرة": "EG", "الإسكندرية": "EG", "khartoum": "SD", "السودان": "SD",
+    # Maghreb
+    "tunisie": "TN", "sousse": "TN", "bizerte": "TN", "nabeul": "TN", "monastir": "TN",
+    "تونس": "TN", "صفاقس": "TN", "algérie": "DZ", "algerie": "DZ", "alger": "DZ",
+    "oran": "DZ", "constantine": "DZ", "الجزائر": "DZ", "وهران": "DZ",
+    "maroc": "MA", "rabat": "MA", "marrakech": "MA", "marrakesh": "MA", "fes": "MA",
+    "fès": "MA", "tanger": "MA", "tangier": "MA", "agadir": "MA", "المغرب": "MA",
+    "الرباط": "MA", "الدار البيضاء": "MA", "libye": "LY", "tripoli": "LY",
+    "benghazi": "LY", "ليبيا": "LY", "طرابلس": "LY", "nouakchott": "MR",
+    "mauritanie": "MR", "موريتانيا": "MR",
+}
+
 # Words that say nothing about a country.
 _NOWHERE = {"worldwide", "earth", "global", "internet", "everywhere", "online", "planet earth"}
 
@@ -75,10 +119,11 @@ def _lookup() -> tuple[dict[str, str], dict[str, str]]:
         us_abbrev[s.code.split("-")[1]] = "US"
     names.update(_ALIASES)
     names.update(_CITIES)
+    names.update(_ARAB_WORLD)
     return names, us_abbrev
 
 
-_SPLIT = re.compile(r"[,/|·•\-–—;()]+")
+_SPLIT = re.compile(r"[,،/|·•\-–—;()]+")
 
 
 def country_from_text(location: str | None) -> str:
@@ -117,5 +162,16 @@ def country_name(code: str) -> str:
         return "Unknown"
     import pycountry
 
+    if code in _SHORT_NAMES:
+        return _SHORT_NAMES[code]
     c = pycountry.countries.get(alpha_2=code)
     return getattr(c, "common_name", None) or getattr(c, "name", None) or code
+
+
+# Everyday names where ISO only has an official "X, Y of" form.
+_SHORT_NAMES = {
+    "PS": "Palestine", "CD": "DR Congo", "FM": "Micronesia", "VA": "Vatican City",
+    "FK": "Falkland Islands", "VG": "British Virgin Islands", "VI": "US Virgin Islands",
+    "MF": "Saint Martin", "SX": "Sint Maarten", "CC": "Cocos Islands",
+    "SH": "Saint Helena", "BQ": "Caribbean Netherlands",
+}

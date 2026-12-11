@@ -24,3 +24,12 @@ def test_export_covers_every_country_and_ranks_agendas():
     fr = next(c for c in r["countries"] if c["code"] == "FR")
     assert fr["total"] == 0 and "agendas" not in fr      # no data, still listed
     assert r["world"]["unknown_location"] == 30
+
+
+def test_export_lists_regions_and_short_names():
+    from sus.export import build
+
+    out = build({}, {}, "test")
+    assert "SA" in out["regions"]["arab"]["codes"]
+    names = {c["code"]: c["name"] for c in out["countries"]}
+    assert names["PS"] == "Palestine"
