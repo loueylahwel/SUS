@@ -8,26 +8,27 @@
 <link rel="icon" href="img/sus-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap top-inner">
     <a class="brand" href="#"><img src="img/sus-logo.png" alt="" width="34" height="43"><span>SUS</span></a>
-    <nav><a href="#map">Map</a><a href="#countries">All countries</a><a href="#how">How it works</a></nav>
+    <nav><a href="#map">Map</a><a href="#countries">All countries</a></nav>
   </div>
 </header>
 
 <main>
   <section class="hero wrap">
     <p class="eyebrow">Fake engagement, country by country</p>
-    <h1>Who is faking the trends, and where?</h1>
+    <h1>Who is faking the trends, <span class="hl">and where?</span></h1>
     <p class="lead">Pick any country to see how much of its activity comes from fake or coordinated accounts, and which agendas they push hardest.</p>
     <div class="stats" id="stats"></div>
   </section>
 
   <section class="wrap explore" id="map">
+    <div class="left">
     <div class="map-card card">
       <div class="map-head">
         <label class="search">
@@ -35,25 +36,55 @@
           <input id="search" list="country-list" placeholder="Search a country…" autocomplete="off" aria-label="Search a country">
           <datalist id="country-list"></datalist>
         </label>
-        <button class="ghost" id="world-btn" type="button">Show the whole world</button>
+        <button class="ghost" id="world-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          Whole world
+        </button>
       </div>
-      <div class="map" id="world-map" role="img" aria-label="World map of fake-engagement share by country"></div>
+      <div class="lens">
+        <span class="lens-label">Colour by</span>
+        <div class="chips" id="lens" role="tablist" aria-label="Colour the map by agenda"></div>
+      </div>
+      <div class="map-box">
+        <div class="map" id="world-map" role="img" aria-label="World map of fake-engagement share by country"></div>
+        <div class="zoom" id="zoom" hidden>
+          <button type="button" data-z="in" aria-label="Zoom in">+</button>
+          <button type="button" data-z="out" aria-label="Zoom out">−</button>
+          <button type="button" data-z="reset" aria-label="Reset zoom">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
+      </div>
       <div class="legend" id="legend"></div>
       <p class="map-msg" id="map-msg" hidden>The map could not load (it needs an internet connection). The country search and table below still work.</p>
+    </div>
+    <div class="card leaders">
+      <div class="leaders-head"><h3 id="leaders-title">Most faked countries</h3><span class="sub">with at least 50 engagements</span></div>
+      <ol id="leaders"></ol>
+    </div>
     </div>
     <aside class="panel card" id="panel" aria-live="polite"></aside>
   </section>
 
   <section class="wrap" id="countries">
     <div class="section-head">
-      <h2>All countries</h2>
-      <label class="check"><input type="checkbox" id="show-empty"> Show countries with no data</label>
+      <div>
+        <h2>All countries</h2>
+        <p class="sub" id="table-sub"></p>
+      </div>
+      <div class="table-tools">
+        <label class="search small">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="filter" placeholder="Filter…" autocomplete="off" aria-label="Filter the table">
+        </label>
+        <label class="check"><input type="checkbox" id="show-empty"> Show countries with no data</label>
+      </div>
     </div>
     <div class="card table-card">
       <table id="table">
         <thead><tr>
           <th data-sort="name">Country</th>
-          <th data-sort="ratio" class="num">Fake share</th>
+          <th data-sort="ratio" class="share-col">Fake share</th>
           <th data-sort="total" class="num">Engagements</th>
           <th>Most fake-pushed agenda</th>
         </tr></thead>
@@ -61,33 +92,13 @@
       </table>
     </div>
   </section>
-
-  <section class="wrap" id="how">
-    <h2>How to read this</h2>
-    <div class="how">
-      <div class="card">
-        <h3>What counts as fake</h3>
-        <p>An engagement (a like, reply or retweet on a hashtag) is <b>suspicious</b> when it comes from an account that looks like a bot, or that keeps engaging with the same posts as a group of other accounts. Networks give themselves away by acting together.</p>
-      </div>
-      <div class="card">
-        <h3>Where the country comes from</h3>
-        <p>From the tweet’s place tag when Twitter attached one, otherwise from the location written on the profile. It is where the account <b>says</b> it is, and fake accounts usually pose as locals of the country they target.</p>
-      </div>
-      <div class="card">
-        <h3>What it can’t tell you</h3>
-        <p>These results come from one dataset, so most countries have little or no data. <b>No data does not mean no fake activity.</b> Countries with few engagements are marked “low data”: treat their numbers as a hint, not a measurement.</p>
-      </div>
-    </div>
-  </section>
 </main>
-
-<footer class="wrap foot" id="foot"></footer>
 
 <div class="tip" id="tip" hidden></div>
 
-<script src="data/results.js"></script>
+<script src="data/results.js?v=8"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
