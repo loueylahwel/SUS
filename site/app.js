@@ -31,7 +31,7 @@
   const colorOf = (m) => (!m || !m.total ? cssVar("--nodata") : shade(m.ratio));
   // Text colours on the dark page: the brighter half of the same scale.
   const ink = (m) => (!m || !m.total ? cssVar("--faint") : m.ratio >= 0.5 ? cssVar("--s4") : m.ratio >= 0.25 ? cssVar("--s3")
-    : m.ratio > 0 ? "#FF8A5C" : cssVar("--muted"));
+    : m.ratio > 0 ? cssVar("--ink-low") : cssVar("--muted"));
 
   const countries = R.countries;
   const byCode = new Map(countries.map((c) => [c.code, c]));
@@ -492,6 +492,23 @@
     renderTable();
     renderLeaders();
   }
+
+  /* ---------- Light / dark theme ---------- */
+  function syncThemeButton() {
+    const light = document.documentElement.dataset.theme === "light";
+    $("theme").setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
+    $("theme").title = light ? "Dark theme" : "Light theme";
+    document.querySelector('meta[name="theme-color"]').content = light ? "#FAFAF9" : "#000000";
+  }
+  $("theme").addEventListener("click", () => {
+    const light = document.documentElement.dataset.theme !== "light";
+    if (light) document.documentElement.dataset.theme = "light";
+    else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem("sus-theme", light ? "light" : "dark"); } catch (e) { /* private mode */ }
+    syncThemeButton();
+    renderAll(); // map, bars and text colours are read from the theme's CSS variables
+  });
+  syncThemeButton();
 
   /* ---------- Start ---------- */
   const hashRegion = (location.hash.match(/region=([a-z]+)/) || [])[1];
