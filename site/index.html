@@ -5,54 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SUS: who is faking the trends, and where?</title>
 <meta name="description" content="Fake engagement by country: which agendas fake accounts push, around the world.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23C8321F'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23FF5A36'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
 <header class="top">
-  <div class="wrap top-inner">
-    <a class="brand" href="#" aria-label="SUS, back to top">SUS<span class="pip" aria-hidden="true"></span></a>
-    <nav>
-      <a href="#map">Map</a>
-      <a href="#map" data-region="arab">Arab world</a>
-      <a href="#countries">All countries</a>
-    </nav>
-  </div>
+  <a class="brand" href="#" aria-label="SUS, back to top">sus<span class="pip" aria-hidden="true"></span></a>
+  <nav aria-label="Main">
+    <a href="#map">Map</a>
+    <a href="#countries">Countries</a>
+    <a class="go" href="#map">Explore <span>world</span></a>
+  </nav>
 </header>
 
 <main>
   <section class="hero">
-    <div class="wrap hero-inner">
-      <div class="hero-text">
-        <p class="eyebrow"><span class="live"></span>Fake engagement, country by country</p>
-        <h1>Who is faking the trends, <span class="hl">and where?</span></h1>
-        <p class="lead">See how much of each country’s activity comes from fake or coordinated accounts, and which agendas they push hardest.</p>
-        <div class="cta">
-          <a class="btn primary" href="#map">Explore the map</a>
-          <a class="btn" href="#map" data-region="arab">Arab world &amp; North Africa</a>
-        </div>
-        <dl class="kpis" id="kpis"></dl>
-      </div>
+    <div class="glow" aria-hidden="true"></div>
+    <p class="eyebrow reveal"><span class="live"></span>Fake engagement, worldwide</p>
+    <h1 class="reveal">Who&rsquo;s faking<br>the trends?</h1>
+    <p class="lead reveal">See how much of every country&rsquo;s activity comes from fake or coordinated accounts, and which agendas they push hardest.</p>
+    <div class="cta reveal">
+      <a class="btn primary" href="#map">Explore the world map</a>
+      <a class="btn ghost" href="#countries">See every country</a>
+    </div>
+    <p class="meta reveal" id="meta"></p>
+  </section>
+
+  <section class="wrap stage-wrap">
+    <div class="stage reveal">
       <div class="donut-card" id="donut"></div>
+      <dl class="kpis" id="kpis"></dl>
     </div>
   </section>
 
-  <section class="wrap block" id="map">
+<section class="wrap block" id="map">
     <div class="block-head">
-      <div>
-        <p class="eyebrow">Explore</p>
-        <h2>Fake engagement on the map</h2>
+      <div class="reveal">
+        <p class="eyebrow">The map</p>
+        <h2>Every country.<br><span class="dim-t">One map.</span></h2>
+        <p class="sub">Click a country, or colour the world by one agenda.</p>
       </div>
-      <div class="seg" id="region-seg" role="tablist" aria-label="Region">
+      <div class="seg reveal" id="region-seg" role="tablist" aria-label="Region">
         <button type="button" role="tab" data-region="" aria-selected="true">Whole world</button>
         <button type="button" role="tab" data-region="arab" aria-selected="false">Arab world &amp; North Africa</button>
       </div>
     </div>
 
-    <div class="explore">
+    <div class="explore reveal">
       <div class="left">
         <div class="map-card card">
           <div class="map-head">
@@ -90,7 +94,7 @@
 
   <section class="wrap block" id="countries">
     <div class="block-head">
-      <div>
+      <div class="reveal">
         <p class="eyebrow">Every country</p>
         <h2 id="table-title">All countries</h2>
         <p class="sub" id="table-sub"></p>
@@ -103,7 +107,7 @@
         <label class="check"><input type="checkbox" id="show-empty"> Show countries with no data</label>
       </div>
     </div>
-    <div class="card table-card">
+    <div class="card table-card reveal">
       <table id="table">
         <thead><tr>
           <th data-sort="name">Country</th>
@@ -119,9 +123,9 @@
 
 <div class="tip" id="tip" hidden></div>
 
-<script src="data/results.js?v=13"></script>
+<script src="data/results.js?v=14"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

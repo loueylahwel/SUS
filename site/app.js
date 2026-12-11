@@ -29,9 +29,9 @@
   ];
   const shade = (ratio) => cssVar(BINS.find((b) => b.test(ratio)).v);
   const colorOf = (m) => (!m || !m.total ? cssVar("--nodata") : shade(m.ratio));
-  // Darker versions of the same scale, readable as text on white.
-  const ink = (m) => (!m || !m.total ? "#98A1B3" : m.ratio >= 0.5 ? cssVar("--s4") : m.ratio >= 0.25 ? cssVar("--s3")
-    : m.ratio >= 0.10 ? "#C0561E" : m.ratio > 0 ? "#A8741A" : cssVar("--muted"));
+  // Text colours on the dark page: the brighter half of the same scale.
+  const ink = (m) => (!m || !m.total ? cssVar("--faint") : m.ratio >= 0.5 ? cssVar("--s4") : m.ratio >= 0.25 ? cssVar("--s3")
+    : m.ratio > 0 ? "#FF8A5C" : cssVar("--muted"));
 
   const countries = R.countries;
   const byCode = new Map(countries.map((c) => [c.code, c]));
@@ -103,7 +103,8 @@
   $("donut").innerHTML = `
     <p class="cap">Worldwide</p>
     <div class="donut">
-      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="48"/>
+      <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFB547"/><stop offset="1" stop-color="#FF4A2E"/></linearGradient></defs><circle class="track" cx="60" cy="60" r="48"/>
         <circle class="arc" cx="60" cy="60" r="48" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
       <div class="donut-num"><b data-count="${R.world.ratio * 100}" data-suffix="%">${pct(R.world.ratio)}</b><span>fake engagement</span></div>
     </div>
@@ -114,7 +115,24 @@
   $("kpis").innerHTML = `
     <div><dt>most fake-pushed agenda · ${pct(topAgenda.ratio)} fake</dt><dd>${esc(topAgenda.agenda)}</dd></div>
     <div><dt>hashtag engagements analysed</dt><dd data-count="${R.world.total}">${fmt(R.world.total)}</dd></div>
-    <div><dt>countries with data</dt><dd>${withData.length} <span style="color:var(--faint);font-size:18px">/ ${countries.length}</span></dd></div>`;
+    <div><dt>countries with data</dt><dd>${withData.length} <span class="of">/ ${countries.length}</span></dd></div>`;
+
+  $("meta").textContent = `Data: ${R.dataset} · updated ${R.generated}`;
+
+  /* ---------- Scroll reveal ---------- */
+  document.documentElement.classList.add("js");
+  const reveals = document.querySelectorAll(".reveal");
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    reveals.forEach((el) => el.classList.add("in"));
+  } else {
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    reveals.forEach((el, i) => {
+      if (el.closest(".hero")) el.style.transitionDelay = `${i * 80}ms`;
+      io.observe(el);
+    });
+  }
 
   function countUp(el) {
     const end = parseFloat(el.dataset.count), suffix = el.dataset.suffix || "";
