@@ -128,7 +128,14 @@
     <div><dt>hashtag engagements analysed</dt><dd data-count="${R.world.total}">${fmt(R.world.total)}</dd></div>
     <div><dt>countries with data</dt><dd>${withData.length} <span class="of">/ ${countries.length}</span></dd></div>`;
 
-  $("meta").textContent = `Data: ${R.dataset} · updated ${R.generated}`;
+  // Credit the datasets with links (fox8-23 is CC BY 4.0). The page shows only aggregated counts.
+  const SOURCES = {
+    "fox8-23": '<a href="https://doi.org/10.5281/zenodo.8035289" target="_blank" rel="noopener">fox8-23</a>',
+    "cresci-2017": '<a href="https://doi.org/10.1145/3041021.3055135" target="_blank" rel="noopener">cresci-2017</a>',
+  };
+  let credit = esc(R.dataset);
+  for (const [k, v] of Object.entries(SOURCES)) credit = credit.replace(k, v);
+  $("meta").innerHTML = `Data: ${credit}${R.dataset.includes("fox8-23") ? ", fox8-23 under CC BY 4.0" : ""}. Shown as aggregated counts. Updated ${esc(R.generated)}`;
 
   /* ---------- Scroll reveal ---------- */
   document.documentElement.classList.add("js");
