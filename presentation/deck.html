@@ -153,10 +153,10 @@
 <div class="card center"><svg class="ic big blue"><use href="#i-database"/></svg><p class="title">HBase</p><p class="text">Stores accounts, tweets and counts</p></div>
 <div class="card center"><svg class="ic big green"><use href="#i-server"/></svg><p class="title">Prometheus</p><p class="text">Collects the live numbers</p></div>
 <div class="card center"><svg class="ic big orange"><use href="#i-chart"/></svg><p class="title">Grafana</p><p class="text">Shows the ranking as it changes</p></div>
-<div class="card center"><svg class="ic big blue"><use href="#i-cap"/></svg><p class="title">fox8-23</p><p class="text">Real bot dataset to test on</p></div>
+<div class="card center"><svg class="ic big blue"><use href="#i-cap"/></svg><p class="title">fox8-23 + cresci-2017</p><p class="text">Two real, labelled bot datasets</p></div>
 </div>
 <div class="spacer"></div>
-<aside>Five tools. Apache Kafka carries the stream of engagement events, Apache HBase stores the accounts, tweets and counts, Prometheus collects the live numbers, Grafana shows the ranking as it changes, and fox8-23 is the real, labelled bot dataset we tested on.</aside>
+<aside>Five tools. Apache Kafka carries the stream of engagement events, Apache HBase stores the accounts, tweets and counts, Prometheus collects the live numbers, Grafana shows the ranking as it changes, and two real, labelled bot datasets to test on: fox8-23, an AI-written botnet from 2023, and cresci-2017, older spambots.</aside>
 </section>
 
 <!-- 9 · Tools -->
@@ -283,6 +283,21 @@
 <aside>The main result. Profile signals alone catch 1.6 percent of the bots, 18 of 1,140, because these AI-written bots look human. Coordination alone catches 98.2 percent, and both together find 1,120 of the 1,140 bots at 95.1 percent precision. 58 humans, about 5 percent, are flagged by mistake: mostly tight groups replying to the same conversations.</aside>
 </section>
 
+<!-- 18 · Results -->
+<section id="cresci">
+<h2>Second test: older spambots, cresci-2017</h2>
+<p class="subtitle">9,114 bots · 1,083 humans · 1,038,879 tweets (up to 200 per account)</p>
+<div class="spacer"></div>
+<div class="bars">
+<div class="bar-row"><div class="name"><svg class="ic green"><use href="#i-user"/></svg>Profile only</div><div class="bar-track"><div class="bar" style="width:38px;background:var(--green)"></div><span class="bar-val">3.6%</span></div></div>
+<div class="bar-row"><div class="name"><svg class="ic orange"><use href="#i-network"/></svg>Coordination only</div><div class="bar-track"><div class="bar" style="width:6px;background:var(--orange)"></div><span class="bar-val">0.4%</span></div></div>
+<div class="bar-row"><div class="name"><svg class="ic blue"><use href="#i-badge"/></svg><b>Both together</b></div><div class="bar-track"><div class="bar" style="width:42px;background:var(--blue)"></div><span class="bar-val">4.0%</span></div></div>
+</div>
+<div class="spacer"></div>
+<div class="note"><svg class="ic orange"><use href="#i-warning"/></svg><span>94% precision, but most of these bots slip through: <b>no single signal catches every kind of bot</b>.</span></div>
+<aside>A second, harder test: cresci-2017, a well-known set of older social and traditional spambots, with 9,114 bots and 1,083 humans that have tweets. Here SUS does much worse. Profile signals catch 3.6 percent of the bots, coordination only 0.4 percent, and both together 4.0 percent: 362 of 9,114. When SUS does flag an account it is usually right, 94 percent precision, but most of these bots slip through. These bots rarely engage with the same tweets as each other in this data, so the coordination signal has little to work with. The lesson: no single signal catches every kind of bot.</aside>
+</section>
+
 <!-- 19 · Results -->
 <section id="niches">
 <h2>The most targeted niches</h2>
@@ -300,7 +315,22 @@
 <aside>The ranking on the dashboard sample. The niches with the highest share of suspicious engagement are all crypto: ripple, KuCoin, Binance Blockchain Week, crypto exchanges and bitcoin, which matches what the fox8 network promoted.</aside>
 </section>
 
-<!-- 20 · Conclusion -->
+<!-- 20 · Results -->
+<section id="world">
+<h2>Every country, one map</h2>
+<div style="display:flex;gap:56px;align-items:center;flex:1">
+<img src="img/dashboard-world.png" alt="SUS world dashboard: a world map coloured by fake engagement share, with a panel of the most fake-pushed agendas" class="frame" style="width:1060px;height:auto">
+<div style="display:flex;flex-direction:column;gap:44px">
+<div class="stat"><p class="num" style="color:var(--orange)">21%</p><p class="label">of 272,333 hashtag engagements came from accounts <b>SUS flags</b></p></div>
+<div class="stat"><p class="num" style="color:var(--blue)">56%</p><p class="label">came from accounts the <b>datasets label</b> as bots</p></div>
+<p class="small">Both datasets together · 95 countries with data</p>
+</div>
+</div>
+<div class="note"><svg class="ic blue"><use href="#i-globe"/></svg><span>A switch shows both views. The gap is what SUS <b>still misses</b>.</span></div>
+<aside>Both datasets together feed a public dashboard: a world map coloured by the share of fake engagement in each country, with the most fake-pushed agendas and hashtags. It has a switch between two views. Detected by SUS: 21 percent of the 272 thousand hashtag engagements came from accounts SUS flags. Known fake, from the datasets' own labels: 56 percent. The gap between the two is what SUS still misses, mostly the cresci spambots. One caution: these are research samples, not random ones, so a country's share shows how the data was collected, not how many bots that country really has.</aside>
+</section>
+
+<!-- 21 · Conclusion -->
 <section id="conclusion">
 <h2>Conclusion</h2>
 <div class="spacer"></div>
@@ -311,7 +341,7 @@
 </div>
 <div class="spacer"></div>
 <div class="note"><svg class="ic blue"><use href="#i-bulb"/></svg><span>Before you trust or share a trend, ask <b>who is really behind it</b>.</span></div>
-<aside>To conclude. Our results come from a network caught in 2023: one operator used ChatGPT to run 1,140 accounts that looked human, and profile checks alone missed almost all of them. AI tools are far stronger today, so fake crowds are cheaper to run and even harder to spot. Looking at how accounts act together still works, but the bigger lesson is for all of us: a trending topic is not always a real one. Before you trust or share a trend, ask who is really behind it.</aside>
+<aside>To conclude. Our results come from a network caught in 2023: one operator used ChatGPT to run 1,140 accounts that looked human, and profile checks alone missed almost all of them. AI tools are far stronger today, so fake crowds are cheaper to run and even harder to spot. Looking at how accounts act together caught that network, but older spambots slipped past it, so no single signal is enough. The bigger lesson is for all of us: a trending topic is not always a real one. Before you trust or share a trend, ask who is really behind it.</aside>
 </section>
 
 <!-- 21 · Thank you -->

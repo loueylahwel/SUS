@@ -32,7 +32,7 @@ SUS works in three steps. It streams every engagement event, scores the account 
 
 ## 8. Tools and technologies
 
-Five tools. Apache Kafka carries the stream of engagement events, Apache HBase stores the accounts, tweets and counts, Prometheus collects the live numbers, Grafana shows the ranking as it changes, and fox8-23 is the real, labelled bot dataset we tested on.
+Five tools. Apache Kafka carries the stream of engagement events, Apache HBase stores the accounts, tweets and counts, Prometheus collects the live numbers, Grafana shows the ranking as it changes, and two real, labelled bot datasets to test on: fox8-23, an AI-written botnet from 2023, and cresci-2017, older spambots.
 
 ## 9. Why HBase for this data
 
@@ -62,14 +62,22 @@ The results use fox8-23, published in 2023 by Indiana University. It has 1,140 b
 
 The main result. Profile signals alone catch 1.6 percent of the bots, 18 of 1,140, because these AI-written bots look human. Coordination alone catches 98.2 percent, and both together find 1,120 of the 1,140 bots at 95.1 percent precision. 58 humans, about 5 percent, are flagged by mistake: mostly tight groups replying to the same conversations.
 
-## 16. The most targeted niches
+## 16. Second test: older spambots, cresci-2017
+
+A second, harder test: cresci-2017, a well-known set of older social and traditional spambots, with 9,114 bots and 1,083 humans that have tweets. Here SUS does much worse. Profile signals catch 3.6 percent of the bots, coordination only 0.4 percent, and both together 4.0 percent: 362 of 9,114. When SUS does flag an account it is usually right, 94 percent precision, but most of these bots slip through. These bots rarely engage with the same tweets as each other in this data, so the coordination signal has little to work with. The lesson: no single signal catches every kind of bot.
+
+## 17. The most targeted niches
 
 The ranking on the dashboard sample. The niches with the highest share of suspicious engagement are all crypto: ripple, KuCoin, Binance Blockchain Week, crypto exchanges and bitcoin, which matches what the fox8 network promoted.
 
-## 17. Conclusion
+## 18. Every country, one map
 
-To conclude. Our results come from a network caught in 2023: one operator used ChatGPT to run 1,140 accounts that looked human, and profile checks alone missed almost all of them. AI tools are far stronger today, so fake crowds are cheaper to run and even harder to spot. Looking at how accounts act together still works, but the bigger lesson is for all of us: a trending topic is not always a real one. Before you trust or share a trend, ask who is really behind it.
+Both datasets together feed a public dashboard: a world map coloured by the share of fake engagement in each country, with the most fake-pushed agendas and hashtags. It has a switch between two views. Detected by SUS: 21 percent of the 272 thousand hashtag engagements came from accounts SUS flags. Known fake, from the datasets' own labels: 56 percent. The gap between the two is what SUS still misses, mostly the cresci spambots. One caution: these are research samples, not random ones, so a country's share shows how the data was collected, not how many bots that country really has.
 
-## 18. Thank you!
+## 19. Conclusion
+
+To conclude. Our results come from a network caught in 2023: one operator used ChatGPT to run 1,140 accounts that looked human, and profile checks alone missed almost all of them. AI tools are far stronger today, so fake crowds are cheaper to run and even harder to spot. Looking at how accounts act together caught that network, but older spambots slipped past it, so no single signal is enough. The bigger lesson is for all of us: a trending topic is not always a real one. Before you trust or share a trend, ask who is really behind it.
+
+## 20. Thank you!
 
 Thank the audience and take questions.
