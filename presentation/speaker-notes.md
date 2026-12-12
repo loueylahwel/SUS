@@ -80,4 +80,4 @@ To conclude. Our results come from a network caught in 2023: one operator used C
 
 ## 20. Thank you!
 
-Thank the audience and take questions.
+Thank the audience and take questions. The QR code opens the live dashboard, where anyone can explore the world map and switch between what SUS detects and what the datasets label as bots.
