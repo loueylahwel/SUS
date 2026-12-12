@@ -350,7 +350,7 @@
   /* ---------- Table ---------- */
   let sortKey = "ratio", sortAsc = false;
   function renderTable() {
-    const showEmpty = $("show-empty").checked || !!region; // a region lists all its countries
+    const showEmpty = $("show-empty").checked;
     const q = $("filter").value.trim().toLowerCase();
     const rows = countries.filter((c) => inRegion(c) && (showEmpty || metric(c).total) && (!q || c.name.toLowerCase().includes(q) || c.code.toLowerCase() === q));
     rows.sort((a, b) => {
@@ -371,10 +371,9 @@
     });
     document.querySelector("th.share-col").textContent = lens ? `Fake share · ${lens}` : "Fake share";
     $("table-title").textContent = region ? REGIONS[region].name : "All countries";
-    $("show-empty").closest("label").hidden = !!region;
     const pool = countries.filter(inRegion);
     const n = pool.filter((c) => metric(c).total).length;
-    $("table-sub").textContent = `${region ? `${pool.length} countries, ` : ""}${n} with ${lens ? lens + " " : ""}data. Click a row to see it on the map.`;
+    $("table-sub").textContent = `${region ? `${n} of ${pool.length} countries have ${lens ? lens + " " : ""}data` : `${n} with ${lens ? lens + " " : ""}data`}. Click a row to see it on the map.`;
     const body = document.querySelector("#table tbody");
     if (!rows.length) { body.innerHTML = '<tr class="no-rows"><td colspan="4">No country matches.</td></tr>'; return; }
     body.innerHTML = rows.map((c) => {
