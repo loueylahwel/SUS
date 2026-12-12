@@ -48,22 +48,22 @@
   Object.entries(R.regions || {}).forEach(([key, r]) => {
     const members = r.codes.map((code) => byCode.get(code)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
     const agendas = new Map(), tags = new Map();
-    let total = 0, suspicious = 0;
+    let total = 0, suspicious = 0, known = 0;
     members.forEach((c) => {
-      total += c.total; suspicious += c.suspicious;
+      total += c.total; suspicious += c.suspicious; known += c.known || 0;
       (c.agendas || []).forEach((a) => {
-        const x = agendas.get(a.agenda) || { agenda: a.agenda, total: 0, suspicious: 0 };
-        x.total += a.total; x.suspicious += a.suspicious; agendas.set(a.agenda, x);
+        const x = agendas.get(a.agenda) || { agenda: a.agenda, total: 0, suspicious: 0, known: 0 };
+        x.total += a.total; x.suspicious += a.suspicious; x.known += a.known || 0; agendas.set(a.agenda, x);
       });
       (c.hashtags || []).forEach((h) => {
-        const x = tags.get(h.tag) || { tag: h.tag, agenda: h.agenda, total: 0, suspicious: 0 };
-        x.total += h.total; x.suspicious += h.suspicious; tags.set(h.tag, x);
+        const x = tags.get(h.tag) || { tag: h.tag, agenda: h.agenda, total: 0, suspicious: 0, known: 0 };
+        x.total += h.total; x.suspicious += h.suspicious; x.known += h.known || 0; tags.set(h.tag, x);
       });
     });
-    const withRatio = (x) => ({ ...x, ratio: x.total ? x.suspicious / x.total : 0 });
+    const withRatio = (x) => ({ ...x, ratio: x.total ? x.suspicious / x.total : 0, known_ratio: x.total ? x.known / x.total : 0 });
     REGIONS[key] = {
-      key, name: r.name, members, codes: new Set(r.codes), total, suspicious,
-      ratio: total ? suspicious / total : 0,
+      key, name: r.name, members, codes: new Set(r.codes), total, suspicious, known,
+      ratio: total ? suspicious / total : 0, known_ratio: total ? known / total : 0,
       agendas: [...agendas.values()].map(withRatio),
       hashtags: [...tags.values()].map(withRatio).sort((a, b) => b.suspicious - a.suspicious),
     };
@@ -72,6 +72,16 @@
   let selected = null; // a country, or null for the whole world / region
   let lens = null;     // null = all topics, otherwise an agenda name
   let region = null;   // null = whole world, otherwise a key of REGIONS
+  // What counts as fake: "detected" = flagged by SUS's detector,
+  // "known" = posted by accounts the dataset itself labels as bots.
+  let measure = "detected";
+  const LABELLED = !!R.labelled;
+
+  // Any row (country, region, agenda, hashtag) as {total, suspicious, ratio} under the current measure.
+  const view = (x) => (!x || measure !== "known" ? x
+    : { ...x, suspicious: x.known || 0, ratio: x.known_ratio || (x.total ? (x.known || 0) / x.total : 0) });
+  const who = () => (measure === "known" ? "accounts the datasets label as bots" : "suspicious accounts");
+  const whoShort = () => (measure === "known" ? "known-bot" : "suspicious");
 
   const inRegion = (c) => !region || REGIONS[region].codes.has(c.code);
 
@@ -79,11 +89,11 @@
   const EMPTY = { total: 0, suspicious: 0, ratio: 0 };
   function metric(c, agenda = lens) {
     if (!c) return EMPTY;
-    if (!agenda) return c;
-    return (c.agendas || []).find((a) => a.agenda === agenda) || EMPTY;
+    if (!agenda) return view(c);
+    return view((c.agendas || []).find((a) => a.agenda === agenda)) || EMPTY;
   }
   const topAgendaOf = (c) => {
-    const list = (c.agendas || []).filter((a) => a.suspicious);
+    const list = (c.agendas || []).map(view).filter((a) => a.suspicious);
     return list.find((a) => a.agenda !== OTHER) || list[0] || null;
   };
   // Countries ranked by fake share. Worldwide only well-measured ones count; inside a region, any with data.
@@ -108,7 +118,8 @@
         <circle class="arc" cx="60" cy="60" r="48" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
       <div class="donut-num"><b data-count="${R.world.ratio * 100}" data-suffix="%">${pct(R.world.ratio)}</b><span>fake engagement</span></div>
     </div>
-    <p><b>${fmt(R.world.suspicious)}</b> of ${fmt(R.world.total)} hashtag engagements came from suspicious accounts.</p>`;
+    <p><b>${fmt(R.world.suspicious)}</b> of ${fmt(R.world.total)} hashtag engagements came from accounts SUS flags.</p>
+    ${R.labelled ? `<p class="known-line">By the datasets’ own labels: <b>${pct(R.world.known_ratio)}</b> from known bots</p>` : ""}`;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     document.querySelector(".donut .arc").style.strokeDashoffset = C * (1 - R.world.ratio);
   }));
@@ -162,6 +173,22 @@
     renderAll();
   }
 
+  /* ---------- Measure: detected vs known ---------- */
+  function setMeasure(m) {
+    measure = m === "known" && LABELLED ? "known" : "detected";
+    document.querySelectorAll("#measure button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.measure === measure)));
+    $("measure-note").textContent = measure === "known"
+      ? "Share from accounts the datasets themselves label as bots. These are hand-picked samples, so the share reflects how each dataset was built."
+      : "Share from accounts SUS’s own detector flags. It misses most of the cresci-2017 spambots, so it reads low there.";
+    renderAll();
+    updateHash();
+  }
+  $("measure-row").hidden = !LABELLED;
+  $("measure").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) setMeasure(b.dataset.measure);
+  });
+
   /* ---------- Region ---------- */
   function setRegion(key) {
     region = key && REGIONS[key] ? key : null;
@@ -190,7 +217,7 @@
 
   /* ---------- Side panel ---------- */
   function agendaBars(c) {
-    const rows = (c.agendas || []).filter((a) => a.total)
+    const rows = (c.agendas || []).filter((a) => a.total).map(view)
       .sort((a, b) => (a.agenda === OTHER) - (b.agenda === OTHER) || b.suspicious - a.suspicious || b.total - a.total)
       .slice(0, 7);
     if (!rows.length) return '<p class="empty">No hashtag engagement here.</p>';
@@ -202,10 +229,11 @@
       </div>`).join("")}</div>`;
   }
   function tagChips(c) {
-    let list = (c.hashtags || []).filter((h) => h.suspicious);
+    let list = (c.hashtags || []).map(view).filter((h) => h.suspicious)
+      .sort((a, b) => b.suspicious - a.suspicious || b.total - a.total);
     if (lens) list = list.filter((h) => h.agenda === lens);
     if (!list.length) {
-      return `<p class="empty">${lens ? `None of the most faked hashtags here are about ${esc(lens)}.` : "No hashtag had suspicious engagement here."}</p>`;
+      return `<p class="empty">${lens ? `None of the most faked hashtags here are about ${esc(lens)}.` : `No hashtag had ${whoShort()} engagement here.`}</p>`;
     }
     return `<div class="tags">${list.slice(0, 10).map((h) => `<span class="tag" title="${esc(h.agenda)} · ${fmt(h.suspicious)} of ${fmt(h.total)}">#${esc(h.tag)} · <b>${pct(h.ratio)}</b></span>`).join("")}</div>`;
   }
@@ -213,7 +241,7 @@
   const lensTag = () => (lens ? `<span class="lens-tag">${esc(lens)}</span>` : "");
   const headline = (m, where) => (m.total
     ? `<div class="big" style="color:${ink(m)}">${pct(m.ratio)}</div>
-       <p class="sub">of ${fmt(m.total)} ${scope()} ${where} came from suspicious accounts.</p>`
+       <p class="sub">of ${fmt(m.total)} ${scope()} ${where} came from ${who()}.</p>`
     : `<div class="big" style="color:var(--faint)">—</div><p class="sub">No ${lens ? esc(lens) + " " : ""}engagement ${where}.</p>`);
 
   function worldPanel() {
@@ -224,7 +252,7 @@
       <div>${lensTag()}${headline(m, "worldwide")}
         ${lens ? "" : `<p class="sub">${fmt(R.world.unknown_location)} of them had no usable location.</p>`}</div>
       <div class="facts">
-        <div class="fact"><b>${fmt(m.suspicious)}</b><span>suspicious engagements</span></div>
+        <div class="fact"><b>${fmt(m.suspicious)}</b><span>${whoShort()} engagements</span></div>
         <div class="fact"><b>${n}</b><span>countries with ${lens ? esc(lens) : "any"} data</span></div>
       </div>
       <div><h3>Most fake-pushed agendas</h3>${agendaBars(R.world)}</div>
@@ -234,11 +262,12 @@
 
   function regionPanel(g) {
     const m = metric(g);
+    const gv = view(g);
     const covered = g.members.filter((c) => c.total);
     const names = covered.map((c) => esc(c.name));
     const list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
     const note = covered.length
-      ? `Only <b>${covered.length} of its ${g.members.length} countries</b> appear in the data (${list}), with ${fmt(g.total)} engagements between them${g.suspicious ? "" : ", none of them from suspicious accounts"}.
+      ? `Only <b>${covered.length} of its ${g.members.length} countries</b> appear in the data (${list}), with ${fmt(g.total)} engagements between them${gv.suspicious ? "" : `, none of them from ${who()}`}.
          The data was not collected here, so <b>no data here does not mean no fake activity</b>. A dataset collected in the region would fill this in.`
       : `No account in the data says it is in the region. <b>No data does not mean no fake activity.</b>`;
     const tiles = g.members.map((c) => {
@@ -251,7 +280,7 @@
       <div>${lensTag()}${headline(m, "from accounts in the region")}</div>
       <div class="facts">
         <div class="fact"><b>${covered.length} <small>of ${g.members.length}</small></b><span>countries with data</span></div>
-        <div class="fact"><b>${fmt(g.suspicious)}</b><span>suspicious engagements</span></div>
+        <div class="fact"><b>${fmt(gv.suspicious)}</b><span>${whoShort()} engagements</span></div>
       </div>
       <p class="note">${note}</p>
       <div><h3>Countries in the region</h3><div class="tiles">${tiles}</div></div>
@@ -380,7 +409,7 @@
     $("legend").innerHTML =
       `<div class="scale">${BINS.map((b) => `<span class="bin"><i style="background:${cssVar(b.v)}"></i><small>${b.label}</small></span>`).join("")}</div>` +
       `<span class="nd"><i></i>No data</span>` +
-      `<span class="lens-note">${lens ? `Fake share of ${esc(lens)} only` : "Fake share of all hashtag engagement"}</span>`;
+      `<span class="lens-note">${measure === "known" ? "Known-bot" : "Detected fake"} share${lens ? ` of ${esc(lens)} only` : " of all hashtag engagement"}</span>`;
   }
 
   /* ---------- Map ---------- */
@@ -480,6 +509,7 @@
   function updateHash() {
     const parts = [];
     if (region) parts.push(`region=${region}`);
+    if (measure === "known") parts.push("measure=known");
     if (selected) parts.push(`country=${selected.code}`);
     history.replaceState(null, "", parts.length ? "#" + parts.join("&") : location.pathname + location.search);
   }
@@ -514,6 +544,8 @@
   const hashRegion = (location.hash.match(/region=([a-z]+)/) || [])[1];
   const hashCountry = (location.hash.match(/country=([A-Z]{2})/) || [])[1];
   selected = hashCountry ? byCode.get(hashCountry) || null : null;
+  if (/measure=known/.test(location.hash) && LABELLED) measure = "known";
+  if (LABELLED) setMeasure(measure);
   setRegion(hashRegion || null);
   try {
     drawMap().catch(() => { $("world-map").hidden = true; $("map-msg").hidden = false; });

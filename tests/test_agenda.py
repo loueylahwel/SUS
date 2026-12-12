@@ -30,5 +30,5 @@ def test_by_agenda_adds_up_topics():
     totals = {"crypto": {"total": 10, "suspicious": 8}, "bitcoin": {"total": 5, "suspicious": 5},
               "maga": {"total": 4, "suspicious": 1}}
     out = by_agenda(totals)
-    assert out["Crypto & finance"] == {"total": 15, "suspicious": 13, "topics": 2}
+    assert out["Crypto & finance"] == {"total": 15, "suspicious": 13, "known": 0, "topics": 2}
     assert out["Politics"]["total"] == 4

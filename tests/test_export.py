@@ -57,3 +57,19 @@ def test_export_adds_several_csvs_together(tmp_path):
     countries, world = _from_csv(write("a.csv", "1", "Roma, Italia"), write("b.csv", "2", "Tokyo, Japan"))
     assert {"IT", "JP"} <= set(countries)
     assert world["football"]["total"] == 2
+    assert world["football"]["known"] == 0  # both accounts are labelled genuine
+
+
+def test_export_adds_known_fakes_from_dataset_labels():
+    country_totals = {"IT": {"calcio": {**_t(10, 1), "known": 8}}}
+    world = {"calcio": {**_t(10, 1), "known": 8}}
+    r = build(country_totals, world, "test")
+    assert r["labelled"] is True
+    it = next(c for c in r["countries"] if c["code"] == "IT")
+    assert (it["known"], it["known_ratio"]) == (8, 0.8)
+    assert it["agendas"][0]["known"] == 8
+    assert r["world"]["known_ratio"] == 0.8
+    fr = next(c for c in r["countries"] if c["code"] == "FR")
+    assert fr["known"] == 0
+    unlabelled = build({"IT": {"calcio": _t(10, 1)}}, {"calcio": _t(10, 1)}, "test")
+    assert unlabelled["labelled"] is False and "known" not in unlabelled["world"]

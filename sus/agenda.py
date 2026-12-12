@@ -79,8 +79,9 @@ def by_agenda(topics: dict[str, dict]) -> dict[str, dict]:
     """Add per-topic totals up into per-agenda totals."""
     out: dict[str, dict] = {}
     for topic, t in topics.items():
-        a = out.setdefault(agenda_of(topic), {"total": 0, "suspicious": 0, "topics": 0})
+        a = out.setdefault(agenda_of(topic), {"total": 0, "suspicious": 0, "known": 0, "topics": 0})
         a["total"] += t["total"]
         a["suspicious"] += t["suspicious"]
+        a["known"] += t.get("known", 0)
         a["topics"] += 1
     return out
